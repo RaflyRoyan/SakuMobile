@@ -129,6 +129,19 @@ final qrisContoh = () {
   return body + crc16(body);
 }();
 
+Map<String, dynamic> tagihanJson(String id, int nominal, String ket, {bool lunas = false, String akunId = 'AK-gp', String kategoriId = 'KT-lain'}) => {
+      'id': id,
+      'tanggal': '2026-11-06',
+      'nominal': nominal,
+      'keterangan': ket,
+      'akunId': akunId,
+      'akunNama': akunList.firstWhere((a) => a['id'] == akunId, orElse: () => {'nama': '?'})['nama'],
+      'kategoriId': kategoriId,
+      'kategoriNama': 'Pemasukan lain',
+      'lunas': lunas,
+      'transaksiId': lunas ? 'TR-qris-$id' : null,
+    };
+
 Map<String, dynamic> splitJson({bool budiLunas = false}) => {
       'id': 'SP-1',
       'nama': 'Bakmi GM',
@@ -171,6 +184,12 @@ class FakeServer {
   String? qrisPayload;
   bool budiLunas = false;
 
+  /// `/tagihan-qris`, newest first.
+  final tagihanQris = <Map<String, dynamic>>[
+    tagihanJson('TQ-1', 25000, 'Kaos L'),
+    tagihanJson('TQ-0', 40000, '', lunas: true),
+  ];
+
   late final client = MockClient((req) async {
     requests.add(req);
     final path = req.url.path.replaceFirst('/api', '');
@@ -195,7 +214,30 @@ class FakeServer {
       return http.Response('', 204);
     }
 
+    if (path.startsWith('/tagihan-qris/')) {
+      final seg = path.split('/');
+      final t = tagihanQris.where((t) => t['id'] == seg[2]).firstOrNull;
+      if (t == null) return json({'title': 'Tagihan tidak ditemukan.', 'status': 404}, 404);
+      if (m == 'DELETE') {
+        tagihanQris.remove(t);
+        return http.Response('', 204);
+      }
+      if (m == 'PUT' && seg.length == 4 && seg[3] == 'lunas') {
+        final lunas = (jsonDecode(req.body) as Map)['lunas'] == true;
+        t['lunas'] = lunas;
+        t['transaksiId'] = lunas ? 'TR-qris-${t['id']}' : null;
+        return json(t);
+      }
+    }
+
     switch ((m, path)) {
+      case ('GET', '/tagihan-qris'):
+        return json(tagihanQris);
+      case ('POST', '/tagihan-qris'):
+        final b = jsonDecode(req.body) as Map;
+        final t = tagihanJson('TQ-new', b['nominal'] as int, b['keterangan'] as String? ?? '', akunId: b['akunId'] as String, kategoriId: b['kategoriId'] as String);
+        tagihanQris.insert(0, t);
+        return json(t, 201);
       case ('GET', '/split'):
         return json([
           {'id': 'SP-1', 'nama': 'Bakmi GM', 'tanggal': '2026-11-05', 'total': 66000, 'jumlahPeserta': 3, 'belumLunas': splitJson(budiLunas: budiLunas)['belumLunas']},

@@ -117,6 +117,14 @@ class SakuApi {
     return j == null ? null : QrisTersimpan.fromJson(j);
   }
 
+  // ── Tagihan QRIS (newest first, paid ones included)
+  Future<List<TagihanQris>> tagihanQris() async => _list(await client.get<List>('/tagihan-qris'), TagihanQris.fromJson);
+  Future<TagihanQris> buatTagihanQris({required int nominal, required String keterangan, required String akunId, required String kategoriId}) async =>
+      TagihanQris.fromJson(await client.post<Json>('/tagihan-qris', {'nominal': nominal, 'keterangan': keterangan, 'akunId': akunId, 'kategoriId': kategoriId}));
+  Future<TagihanQris> setLunasTagihanQris(String id, bool lunas, {String? tanggal}) async =>
+      TagihanQris.fromJson(await client.put<Json>('/tagihan-qris/$id/lunas', {'lunas': lunas, 'tanggal': ?tanggal}));
+  Future<void> hapusTagihanQris(String id) => client.delete<dynamic>('/tagihan-qris/$id');
+
   // ── Transaksi
   Future<HalamanTransaksi> transaksi({String? periodeId, String? akunId, String? tipe, String? q, int halaman = 1, int ukuran = 50}) async =>
       HalamanTransaksi.fromJson(await client.get<Json>('/transaksi', query: {

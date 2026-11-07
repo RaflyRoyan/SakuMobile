@@ -17,7 +17,7 @@ Aplikasi ini adalah klien Flutter untuk **Saku API**: Hono di Vercel dengan data
   - item dibagi ke tiap peserta, dengan pajak, servis, dan diskon dibagi proporsional;
   - centang lunas otomatis mencatat pemasukan;
   - kartu tagihan berisi QRIS bernominal bisa dibagikan ke WhatsApp dan aplikasi lain.
-- **Terima QRIS**: isi nominal, lalu QR merchant tampil dengan nominal sudah terisi. Tersedia juga pencatatan "Sudah dibayar". Fitur ini tetap jalan offline karena payload QRIS di-cache.
+- **Terima QRIS**: isi nominal, akun penerima, dan kategori, lalu QR merchant tampil dengan nominal sudah terisi. Setiap QR tersimpan di server sebagai tagihan "menunggu", jadi bisa dibuka lagi, dibagikan ulang, ditandai sudah dibayar (otomatis mencatat pemasukan), atau dibatalkan. Tagihan yang belum dibayar juga tampil di Beranda.
 - **Kunci aplikasi** dengan biometrik atau PIN perangkat, aktif setelah aplikasi 30 detik di latar belakang.
 - **Kelola pengguna** (khusus admin) dan pilihan akun per pengguna.
 

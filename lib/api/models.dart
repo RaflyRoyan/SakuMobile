@@ -833,3 +833,45 @@ class QrisTersimpan {
   final String merchant;
   final String kota;
 }
+
+/// QRIS bill saved on the server (`/tagihan-qris`); `lunas` creates/removes an income transaction.
+class TagihanQris {
+  const TagihanQris({
+    required this.id,
+    required this.tanggal,
+    required this.nominal,
+    required this.keterangan,
+    required this.akunId,
+    required this.akunNama,
+    required this.kategoriId,
+    required this.kategoriNama,
+    required this.lunas,
+    this.transaksiId,
+  });
+
+  factory TagihanQris.fromJson(Json j) => TagihanQris(
+        id: _str(j['id']),
+        tanggal: _str(j['tanggal']),
+        nominal: _int(j['nominal']),
+        keterangan: _str(j['keterangan']),
+        akunId: _str(j['akunId']),
+        akunNama: _str(j['akunNama']),
+        kategoriId: _str(j['kategoriId']),
+        kategoriNama: _str(j['kategoriNama']),
+        lunas: j['lunas'] == true,
+        transaksiId: _strOrNull(j['transaksiId']),
+      );
+
+  final String id;
+  final String tanggal;
+  final int nominal;
+  final String keterangan;
+  final String akunId;
+  final String akunNama;
+  final String kategoriId;
+  final String kategoriNama;
+  final bool lunas;
+
+  /// Income transaction id; only set when [lunas].
+  final String? transaksiId;
+}

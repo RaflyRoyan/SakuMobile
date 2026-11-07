@@ -164,3 +164,24 @@ class _Chips extends StatelessWidget {
     );
   }
 }
+
+/// Labeled single-row chip picker (e.g. "Masuk ke akun"), same look as [KategoriBertingkat].
+class ChipPilihan extends StatelessWidget {
+  const ChipPilihan({super.key, required this.label, required this.options, required this.value, required this.onChanged, this.error, this.enabled = true});
+
+  final String label;
+  final List<(String, String)> options;
+  final String? value;
+  final ValueChanged<String> onChanged;
+  final String? error;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _Label(label),
+      _Chips(options: options, value: value, enabled: enabled, onTap: onChanged),
+      if (error != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(error!, style: const TextStyle(fontSize: 12, color: AppColors.out))),
+    ]);
+  }
+}

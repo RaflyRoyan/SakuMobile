@@ -6,6 +6,7 @@ import '../app.dart';
 import '../split/kartu_tagihan.dart';
 import '../split/qris.dart';
 import '../split/qris_store.dart';
+import '../split/tagihan_qris.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -15,7 +16,8 @@ import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/kategori_picker.dart';
 
-/// Terima QRIS: nominal → QRIS bernominal tampil besar untuk di-scan.
+/// Terima QRIS: tagihan QRIS tersimpan di server. Mode daftar (form + daftar
+/// tagihan) dan mode detail (QR bernominal, tandai dibayar, bagikan, batal).
 class TerimaQrisScreen extends StatefulWidget {
   const TerimaQrisScreen({super.key});
 
@@ -26,16 +28,37 @@ class TerimaQrisScreen extends StatefulWidget {
 class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
   final _nominal = TextEditingController();
   final _ket = TextEditingController();
-  QrisTersimpan? _qris;
-  bool _loading = true;
 
-  /// Shown QR (null = form).
-  ({int nominal, String ket, String payload})? _aktif;
+  QrisTersimpan? _qris;
+  List<TagihanQris>? _tagihan;
+  List<Akun> _akun = [];
+  List<Kategori> _kategori = [];
+  List<KelompokKategori> _kelompok = [];
+  bool _loading = true;
+  Object? _loadError;
+  int _version = -1;
+  int _token = 0;
+
+  /// Picked by the user; null = default (GoPay / last kategori).
+  String? _akunPilih;
+  String? _kategoriPilih;
+  String? _kategoriTerakhir;
+
+  Map<String, List<String>> _errors = {};
+  bool _busy = false;
+
+  /// Open bill (detail mode); null = list mode.
+  String? _detailId;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reload after any write elsewhere (and after our own lunas/hapus).
+    final v = AppScope.of(context).dataVersion;
+    if (v != _version) {
+      _version = v;
+      _load();
+    }
   }
 
   @override
@@ -46,72 +69,153 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
   }
 
   Future<void> _load() async {
+    final my = ++_token;
+    final api = context.api;
     final prefs = context.services.prefs;
-    // Cached copy first so the screen works offline; refresh in background.
-    setState(() {
-      _qris = qrisDariCache(prefs);
-      _loading = _qris == null;
-    });
-    final q = await muatQris(context.api, prefs);
-    if (mounted) {
+    // Cached QRIS first so the "belum diatur" check doesn't wait for the network.
+    _qris ??= qrisDariCache(prefs);
+    _kategoriTerakhir = prefs.kategoriQrisTerakhir;
+    _loadError = null;
+    try {
+      final r = await Future.wait([
+        muatQris(api, prefs),
+        api.tagihanQris(),
+        api.akun(),
+        api.kategori(),
+        api.kelompokKategori(),
+      ]);
+      if (!mounted || my != _token) return;
       setState(() {
-        _qris = q ?? _qris;
+        _qris = r[0] as QrisTersimpan?;
+        _tagihan = r[1] as List<TagihanQris>;
+        _akun = akunPenerima(r[2] as List<Akun>);
+        _kategori = kategoriPemasukan(r[3] as List<Kategori>);
+        _kelompok = r[4] as List<KelompokKategori>;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted || my != _token) return;
+      setState(() {
+        _loadError = e;
         _loading = false;
       });
     }
   }
 
-  void _buat() {
+  String? get _akunId => _akunPilih ?? akunDefault(_akun);
+  String? get _kategoriId => _kategoriPilih ?? kategoriDefault(_kategori, _kategoriTerakhir);
+
+  /// The open bill, or null when it no longer exists (e.g. deleted elsewhere).
+  TagihanQris? get _detail => _tagihan?.where((t) => t.id == _detailId).firstOrNull;
+
+  void _ganti(TagihanQris t) => setState(() => _tagihan = [for (final x in _tagihan ?? <TagihanQris>[]) x.id == t.id ? t : x]);
+
+  void _hapusError(String field) => _errors = {..._errors}..remove(field);
+
+  Future<void> _buat() async {
     final n = parseNominal(_nominal.text) ?? 0;
-    final q = _qris;
-    if (n <= 0 || q == null) {
-      showToast(context, 'Isi nominal dulu.', error: true);
+    final errors = <String, List<String>>{
+      if (n <= 0) 'nominal': ['Isi nominal lebih dari 0.'],
+      if (_akunId == null) 'akunId': ['Pilih akun penerima.'],
+      if (_kategoriId == null) 'kategoriId': ['Pilih kategori pemasukan.'],
+    };
+    if (errors.isNotEmpty) {
+      setState(() => _errors = errors);
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => _aktif = (nominal: n, ket: _ket.text.trim(), payload: qrisDinamis(q.payload, n)));
-  }
-
-  void _baru() => setState(() {
-        _aktif = null;
+    setState(() {
+      _busy = true;
+      _errors = {};
+    });
+    final prefs = context.services.prefs;
+    try {
+      final t = await context.api.buatTagihanQris(nominal: n, keterangan: _ket.text.trim(), akunId: _akunId!, kategoriId: _kategoriId!);
+      await prefs.setKategoriQrisTerakhir(t.kategoriId);
+      if (!mounted) return;
+      setState(() {
+        _tagihan = [t, ...?_tagihan];
+        _kategoriTerakhir = t.kategoriId;
+        _kategoriPilih = null;
         _nominal.clear();
         _ket.clear();
+        _detailId = t.id;
       });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _errors = e.errors);
+      if (e.errors.isEmpty) showToast(context, e.title, error: true);
+    } catch (e) {
+      if (mounted) showToast(context, errorMessage(e), error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
-  Future<void> _bagikan() async {
-    final a = _aktif!;
+  /// Runs a bill mutation with toast + refresh; returns true on success.
+  Future<bool> _aksi(Future<void> Function() action, String sukses) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (!mounted) return true;
+      showToast(context, sukses);
+      context.session.dataChanged();
+      return true;
+    } catch (e) {
+      if (mounted) showToast(context, errorMessage(e), error: true);
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _sudahDibayar(TagihanQris t) async {
+    final tanggal = await showSakuSheet<DateTime>(context, builder: (_) => _LunasSheet(tagihan: t));
+    if (tanggal == null || !mounted) return;
+    final api = context.api;
+    final ok = await _aksi(() async => _ganti(await api.setLunasTagihanQris(t.id, true, tanggal: ymd(tanggal))), 'Pemasukan ${rupiah(t.nominal)} tercatat');
+    if (ok && mounted) setState(() => _detailId = null);
+  }
+
+  Future<void> _belumDibayar(TagihanQris t) async {
+    final api = context.api;
+    await _aksi(() async => _ganti(await api.setLunasTagihanQris(t.id, false)), 'Ditandai belum dibayar');
+  }
+
+  Future<void> _hapus(TagihanQris t) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(t.lunas ? 'Hapus tagihan?' : 'Batalkan tagihan?', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        content: Text(t.lunas
+            ? 'Pemasukan ${rupiah(t.nominal)} dari tagihan ini ikut terhapus.'
+            : 'QRIS yang sudah dibagikan tetap bisa di-scan, tapi tidak tercatat lagi di sini.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Kembali')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.out),
+            child: Text(t.lunas ? 'Hapus' : 'Batalkan'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final api = context.api;
+    final berhasil = await _aksi(() async {
+      await api.hapusTagihanQris(t.id);
+      if (mounted) setState(() => _tagihan = _tagihan?.where((x) => x.id != t.id).toList());
+    }, t.lunas ? 'Tagihan & pemasukannya dihapus' : 'Tagihan dibatalkan');
+    if (berhasil && mounted) setState(() => _detailId = null);
+  }
+
+  Future<void> _bagikan(TagihanQris t) async {
     await bagikanKartu(
       context,
-      kartu: KartuQris(nominal: a.nominal, keterangan: a.ket, qris: _qris!),
-      namaFile: 'qris-${a.nominal}.png',
-      teks: 'Pembayaran ${a.ket.isEmpty ? 'QRIS' : a.ket}: ${rupiah(a.nominal)}. Bayar lewat QRIS di gambar ya.',
-    );
-  }
-
-  Future<void> _sudahDibayar() async {
-    final a = _aktif!;
-    final ok = await showSakuSheet<bool>(context, builder: (_) => _CatatSheet(nominal: a.nominal, keterangan: a.ket));
-    if (ok == true && mounted) _baru();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(children: [
-          const SubPageHeader(title: 'Terima QRIS'),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _qris == null
-                    ? _BelumAda(onAtur: _aturQris)
-                    : DefaultTextStyle.merge(
-                        style: const TextStyle(fontFeatures: AppTheme.tabular),
-                        child: _aktif == null ? _form() : _tampilQr(_aktif!),
-                      ),
-          ),
-        ]),
-      ),
+      kartu: KartuQris(nominal: t.nominal, keterangan: t.keterangan, qris: _qris!),
+      namaFile: 'qris-${t.nominal}.png',
+      teks: 'Pembayaran${t.keterangan.isEmpty ? '' : ' ${t.keterangan}'}: ${rupiah(t.nominal)}. Bayar lewat QRIS di gambar ya.',
     );
   }
 
@@ -120,86 +224,161 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
     if (mounted) _load();
   }
 
-  Widget _form() {
-    final q = _qris!;
-    final nominal = parseNominal(_nominal.text) ?? 0;
-    return Column(children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            _MerchantStrip(qris: q, onGanti: _aturQris),
-            const SizedBox(height: 16),
-            SakuCard(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Text('Nominal yang diterima', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                const SizedBox(height: 4),
-                TextField(
-                  controller: _nominal,
-                  autofocus: true,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [ThousandsFormatter()],
-                  onChanged: (_) => setState(() {}),
-                  style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink),
-                  cursorColor: AppColors.primary,
-                  decoration: const InputDecoration(
-                    prefixText: 'Rp ',
-                    prefixStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted),
-                    hintText: '0',
-                    hintStyle: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppColors.borderStrong),
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8),
-                    border: UnderlineInputBorder(),
-                    enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border, width: 1.5)),
-                    focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
-                    filled: false,
-                  ),
-                  onSubmitted: (_) => _buat(),
-                ),
-                const SizedBox(height: 14),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final v in const [10000, 20000, 50000, 100000])
-                    _Cepat(
-                      label: '${v ~/ 1000}rb',
-                      on: nominal == v,
-                      onTap: () => setState(() {
-                        _nominal.text = thousands(v);
-                        _nominal.selection = TextSelection.collapsed(offset: _nominal.text.length);
-                      }),
-                    ),
-                ]),
-              ]),
+  @override
+  Widget build(BuildContext context) {
+    final detail = _detail;
+    return PopScope(
+      canPop: detail == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _detailId = null);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(children: [
+            SubPageHeader(
+              title: detail == null ? 'Terima QRIS' : 'Tagihan QRIS',
+              leadingLabel: detail == null ? 'Kembali' : 'Semua tagihan',
             ),
-            const SizedBox(height: 16),
-            LabeledField(
-              label: 'Keterangan (opsional)',
-              child: TextField(
-                controller: _ket,
-                maxLength: 60,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Mis. Kue pesanan Bu Rina', counterText: ''),
+            Expanded(
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(fontFeatures: AppTheme.tabular),
+                child: _isi(detail),
               ),
             ),
-            const SizedBox(height: 16),
-            const InfoNote(
-              icon: Icons.qr_code_scanner_rounded,
-              bg: AppColors.inBg,
-              fg: AppColors.primaryDark,
-              child: Text('Pembeli tinggal scan, nominal sudah terisi. Bisa dibayar pakai e-wallet atau m-banking apa saja.'),
-            ),
-          ],
+          ]),
         ),
       ),
-      Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-        decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
-        child: PrimaryButton('Buat QRIS', onPressed: _buat),
-      ),
-    ]);
+    );
   }
 
-  Widget _tampilQr(({int nominal, String ket, String payload}) a) {
+  Widget _isi(TagihanQris? detail) {
+    if (_loading && _tagihan == null) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    // Bills live on the server, so the screen needs the network.
+    if (_tagihan == null) return ErrorState(message: errorMessage(_loadError ?? 'Gagal memuat.'), onRetry: _load);
+    if (_qris == null) return _BelumAda(onAtur: _aturQris);
+    return detail == null ? _daftar() : _tampilDetail(detail);
+  }
+
+  // ── Mode daftar
+
+  Widget _daftar() {
+    final q = _qris!;
+    final nominal = parseNominal(_nominal.text) ?? 0;
+    final (:menunggu, :lunas) = pisahTagihan(_tagihan!);
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          _MerchantStrip(qris: q, onGanti: _aturQris),
+          const SizedBox(height: 16),
+          SakuCard(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Nominal yang diterima', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              const SizedBox(height: 4),
+              TextField(
+                controller: _nominal,
+                keyboardType: TextInputType.number,
+                inputFormatters: [ThousandsFormatter()],
+                onChanged: (_) => setState(() => _hapusError('nominal')),
+                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink),
+                cursorColor: AppColors.primary,
+                decoration: InputDecoration(
+                  prefixText: 'Rp ',
+                  prefixStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted),
+                  hintText: '0',
+                  hintStyle: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppColors.borderStrong),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  border: const UnderlineInputBorder(),
+                  enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border, width: 1.5)),
+                  focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
+                  filled: false,
+                  errorText: _errors['nominal']?.first,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final v in const [10000, 20000, 50000, 100000])
+                  _Cepat(
+                    label: '${v ~/ 1000}rb',
+                    on: nominal == v,
+                    onTap: () => setState(() {
+                      _nominal.text = thousands(v);
+                      _nominal.selection = TextSelection.collapsed(offset: _nominal.text.length);
+                      _hapusError('nominal');
+                    }),
+                  ),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          LabeledField(
+            label: 'Keterangan',
+            child: TextField(
+              controller: _ket,
+              maxLength: 100,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: 'Opsional, mis. Kaos ukuran L', counterText: '', errorText: _errors['keterangan']?.first),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ChipPilihan(
+            label: 'Masuk ke akun',
+            options: [for (final a in _akun) (a.id, a.nama)],
+            value: _akunId,
+            error: _errors['akunId']?.first,
+            enabled: !_busy,
+            onChanged: (v) => setState(() {
+              _akunPilih = v;
+              _hapusError('akunId');
+            }),
+          ),
+          const SizedBox(height: 16),
+          KategoriBertingkat(
+            kategori: _kategori,
+            kelompok: _kelompok,
+            value: _kategoriId,
+            bertingkat: false,
+            error: _errors['kategoriId']?.first,
+            enabled: !_busy,
+            onChanged: (v) => setState(() {
+              _kategoriPilih = v;
+              _hapusError('kategoriId');
+            }),
+          ),
+          const SizedBox(height: 20),
+          BusyButton(label: 'Buat QRIS', busy: _busy, onPressed: _buat),
+          if (menunggu.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            _JudulBagian('Menunggu bayar', '${menunggu.length} · ${rupiah(totalMenunggu(menunggu))}'),
+            SakuCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: DividedColumn(children: [
+                for (final t in menunggu) _TagihanRow(t: t, onTap: () => setState(() => _detailId = t.id)),
+              ]),
+            ),
+          ],
+          if (lunas.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            const _JudulBagian('Terakhir dibayar', null),
+            SakuCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: DividedColumn(children: [
+                for (final t in lunas) _TagihanRow(t: t, onTap: () => setState(() => _detailId = t.id)),
+              ]),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Mode detail
+
+  Widget _tampilDetail(TagihanQris t) {
     final q = _qris!;
     return LayoutBuilder(builder: (context, c) {
       // Screen padding 20×2, card padding 16×2, QrisBox quiet zone 14×2.
@@ -211,67 +390,142 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
             decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(24)),
             child: Column(children: [
-              Row(children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
-                  child: const Text('QRIS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1, color: AppColors.deep)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(q.merchant.isEmpty ? 'Merchant' : q.merchant,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
-                    if (q.kota.isNotEmpty)
-                      Text(q.kota, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.mintText)),
-                  ]),
-                ),
-              ]),
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: QrisBox(data: a.payload, size: size),
-              ),
-              const SizedBox(height: 16),
-              const Text('Bayar sebesar', style: TextStyle(fontSize: 12, color: AppColors.mintText)),
-              const SizedBox(height: 2),
+              Text(t.lunas ? 'Sudah dibayar' : 'Scan untuk membayar',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.lunas ? AppColors.mintBright : AppColors.mintText)),
+              const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(rupiah(a.nominal), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
+                child: Text(rupiah(t.nominal), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
               ),
-              if (a.ket.isNotEmpty) ...[
+              if (t.keterangan.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(a.ket, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: AppColors.mintText)),
+                Text(t.keterangan, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: AppColors.mintText)),
               ],
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(999)),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.bolt_rounded, size: 14, color: AppColors.mintBright),
-                  SizedBox(width: 4),
-                  Flexible(child: Text('Nominal terisi otomatis saat di-scan', style: TextStyle(fontSize: 12, color: Colors.white))),
+              const SizedBox(height: 16),
+              if (t.lunas)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    decoration: const BoxDecoration(color: AppColors.mintBright, shape: BoxShape.circle),
+                    child: const Icon(Icons.check_rounded, size: 52, color: AppColors.deep, semanticLabel: 'Sudah dibayar'),
+                  ),
+                )
+              else ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: QrisBox(data: qrisDinamis(q.payload, t.nominal), size: size),
+                ),
+                const SizedBox(height: 12),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5)),
+                    child: const Text('QRIS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: AppColors.deep)),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      [q.merchant.isEmpty ? 'Merchant' : q.merchant, if (q.kota.isNotEmpty) q.kota].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                    ),
+                  ),
                 ]),
-              ),
+              ],
             ]),
           ),
-          const SizedBox(height: 20),
-          PrimaryButton('Sudah dibayar', onPressed: _sudahDibayar),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: _AksiBtn(icon: Icons.ios_share_rounded, label: 'Bagikan', onPressed: _bagikan)),
-            const SizedBox(width: 10),
-            Expanded(child: _AksiBtn(icon: Icons.refresh_rounded, label: 'Buat baru', onPressed: _baru)),
-          ]),
-          const SizedBox(height: 14),
-          const Text(
-            'Cek dulu notifikasi pembayaran di aplikasi merchant sebelum menekan "Sudah dibayar".',
+          const SizedBox(height: 12),
+          Text(
+            'Dibuat ${tglSedang(t.tanggal)} · masuk ke ${t.akunNama} · ${t.kategoriNama}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.muted),
+            style: const TextStyle(fontSize: 12, color: AppColors.muted),
           ),
+          const SizedBox(height: 20),
+          if (!t.lunas) ...[
+            BusyButton(label: 'Sudah dibayar', busy: _busy, onPressed: () => _sudahDibayar(t)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _AksiBtn(icon: Icons.ios_share_rounded, label: 'Bagikan', onPressed: _busy ? null : () => _bagikan(t))),
+              const SizedBox(width: 10),
+              Expanded(child: _AksiBtn(icon: Icons.close_rounded, label: 'Batalkan', danger: true, onPressed: _busy ? null : () => _hapus(t))),
+            ]),
+            const SizedBox(height: 14),
+            const Text(
+              'Cek dulu notifikasi pembayaran di aplikasi merchant sebelum menekan "Sudah dibayar".',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+          ] else ...[
+            _AksiBtn(icon: Icons.undo_rounded, label: 'Tandai belum dibayar', onPressed: _busy ? null : () => _belumDibayar(t)),
+            const SizedBox(height: 10),
+            _AksiBtn(icon: Icons.delete_outline_rounded, label: 'Hapus', danger: true, onPressed: _busy ? null : () => _hapus(t)),
+          ],
         ],
       );
     });
+  }
+}
+
+class _JudulBagian extends StatelessWidget {
+  const _JudulBagian(this.judul, this.info);
+
+  final String judul;
+  final String? info;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10, left: 2, right: 2),
+      child: Row(children: [
+        Expanded(child: Text(judul, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+        if (info != null) Text(info!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+      ]),
+    );
+  }
+}
+
+class _TagihanRow extends StatelessWidget {
+  const _TagihanRow({required this.t, required this.onTap});
+
+  final TagihanQris t;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(children: [
+          IconTile(
+            icon: t.lunas ? Icons.check_rounded : Icons.qr_code_2_rounded,
+            bg: t.lunas ? AppColors.inBg : AppColors.warnBg,
+            fg: t.lunas ? AppColors.primary : AppColors.warnStrong,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(rupiah(t.nominal), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 1),
+              Text(
+                [tglPendek(t.tanggal), if (t.keterangan.isNotEmpty) t.keterangan].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          t.lunas
+              ? const Pill('Sudah dibayar', bg: AppColors.inBg, fg: AppColors.primaryDark)
+              : const Pill('Menunggu', bg: AppColors.warnBg, fg: AppColors.warnText),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+        ]),
+      ),
+    );
   }
 }
 
@@ -336,22 +590,24 @@ class _Cepat extends StatelessWidget {
 }
 
 class _AksiBtn extends StatelessWidget {
-  const _AksiBtn({required this.icon, required this.label, required this.onPressed});
+  const _AksiBtn({required this.icon, required this.label, required this.onPressed, this.danger = false});
 
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
-      label: Text(label),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.ink,
+        foregroundColor: danger ? AppColors.out : AppColors.ink,
         minimumSize: const Size.fromHeight(48),
-        side: const BorderSide(color: AppColors.borderStrong),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        side: BorderSide(color: danger ? AppColors.out.withValues(alpha: 0.4) : AppColors.borderStrong),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),
@@ -378,147 +634,41 @@ class _BelumAda extends StatelessWidget {
   }
 }
 
-/// "Sudah dibayar": catat transaksi masuk (akun, kategori, tanggal).
-class _CatatSheet extends StatefulWidget {
-  const _CatatSheet({required this.nominal, required this.keterangan});
+/// "Sudah dibayar": pilih tanggal bayar; pops the chosen date.
+class _LunasSheet extends StatefulWidget {
+  const _LunasSheet({required this.tagihan});
 
-  final int nominal;
-  final String keterangan;
+  final TagihanQris tagihan;
 
   @override
-  State<_CatatSheet> createState() => _CatatSheetState();
+  State<_LunasSheet> createState() => _LunasSheetState();
 }
 
-class _CatatSheetState extends State<_CatatSheet> {
-  List<Akun>? _akun;
-  List<Kategori> _kategori = [];
-  List<KelompokKategori> _kelompok = [];
-  Object? _loadError;
-  String? _akunId;
-  String? _kategoriId;
+class _LunasSheetState extends State<_LunasSheet> {
   DateTime _tanggal = todayWib();
-  bool _busy = false;
-  Map<String, List<String>> _errors = {};
-  String? _pesan;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-  }
-
-  Future<void> _load() async {
-    final api = context.api;
-    final prefs = context.services.prefs;
-    setState(() => _loadError = null);
-    try {
-      final r = await Future.wait([api.akun(), api.kategori(), api.kelompokKategori()]);
-      if (!mounted) return;
-      final akun = (r[0] as List<Akun>).where((a) => a.aktif).toList();
-      final kategori = (r[1] as List<Kategori>).where((k) => k.tipe == 'masuk' && k.aktif && k.kodeSistem == null).toList();
-      final terakhir = prefs.kategoriQrisTerakhir;
-      setState(() {
-        _akun = akun;
-        _kategori = kategori;
-        _kelompok = r[2] as List<KelompokKategori>;
-        _akunId = (akun.where((a) => RegExp('gopay', caseSensitive: false).hasMatch(a.nama)).firstOrNull ?? akun.firstOrNull)?.id;
-        _kategoriId = kategori.any((k) => k.id == terakhir) ? terakhir : null;
-      });
-    } catch (e) {
-      if (mounted) setState(() => _loadError = e);
-    }
-  }
-
-  Future<void> _simpan() async {
-    if (_akunId == null || _kategoriId == null) {
-      setState(() => _pesan = 'Pilih akun dan kategori.');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _errors = {};
-      _pesan = null;
-    });
-    final nav = Navigator.of(context);
-    final prefs = context.services.prefs;
-    try {
-      final t = await context.api.buatTransaksi(TransaksiInput(
-        tipe: TipeTransaksi.masuk,
-        tanggal: ymd(_tanggal),
-        akunId: _akunId!,
-        kategoriId: _kategoriId,
-        nominal: widget.nominal,
-        deskripsi: widget.keterangan.isEmpty ? 'Pembayaran QRIS' : widget.keterangan,
-      ));
-      await prefs.setKategoriQrisTerakhir(_kategoriId);
-      if (!mounted) return;
-      context.session.dataChanged();
-      final messenger = ScaffoldMessenger.of(context);
-      await showPeringatan(context, t.peringatan);
-      nav.pop(true);
-      messenger.showSnackBar(const SnackBar(content: Text('Pemasukan tercatat.'), behavior: SnackBarBehavior.floating, backgroundColor: AppColors.deep));
-    } on ApiException catch (e) {
-      if (mounted) {
-        setState(() {
-          _errors = e.errors;
-          _pesan = e.errors.isEmpty ? e.title : null;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _pesan = errorMessage(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final akun = _akun;
-    if (_loadError != null) {
-      return SizedBox(height: 260, child: ErrorState(message: errorMessage(_loadError!), onRetry: _load));
-    }
-    if (akun == null) return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+    final t = widget.tagihan;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Catat ${rupiah(widget.nominal)} masuk', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      const Text('Sudah dibayar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Text('Catat ${rupiah(t.nominal)} sebagai pemasukan ke ${t.akunNama} · ${t.kategoriNama}.',
+          style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.4)),
       const SizedBox(height: 14),
       SakuCard(
         padding: EdgeInsets.zero,
-        child: DividedColumn(children: [
-          SelectRow(
-            label: 'Masuk ke',
-            value: akun.where((a) => a.id == _akunId).firstOrNull?.nama,
-            error: _errors['akunId']?.first,
-            onTap: () async {
-              final v = await pickOne<String>(context, title: 'Akun', selected: _akunId, options: [for (final a in akun) PickOption(a.id, a.nama)]);
-              if (v != null) setState(() => _akunId = v);
-            },
-          ),
-          SelectRow(
-            label: 'Tanggal',
-            value: tglPanjang(_tanggal),
-            error: _errors['tanggal']?.first,
-            onTap: () async {
-              final d = await pickDate(context, _tanggal, last: todayWib());
-              if (d != null) setState(() => _tanggal = d);
-            },
-          ),
-        ]),
+        child: SelectRow(
+          label: 'Tanggal bayar',
+          value: tglPanjang(_tanggal),
+          onTap: () async {
+            final d = await pickDate(context, _tanggal, last: todayWib());
+            if (d != null) setState(() => _tanggal = d);
+          },
+        ),
       ),
-      const SizedBox(height: 14),
-      KategoriBertingkat(
-        kategori: _kategori,
-        kelompok: _kelompok,
-        value: _kategoriId,
-        bertingkat: false,
-        error: _errors['kategoriId']?.first,
-        onChanged: (v) => setState(() => _kategoriId = v),
-      ),
-      if (_pesan != null) ...[
-        const SizedBox(height: 12),
-        InfoNote(icon: Icons.error_outline_rounded, bg: AppColors.outBg, fg: AppColors.outText, child: Text(_pesan!)),
-      ],
       const SizedBox(height: 18),
-      BusyButton(label: 'Simpan', busy: _busy, onPressed: _simpan),
+      PrimaryButton('Simpan pemasukan', onPressed: () => Navigator.pop(context, _tanggal)),
     ]);
   }
 }

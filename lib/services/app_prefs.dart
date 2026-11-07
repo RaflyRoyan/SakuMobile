@@ -73,7 +73,7 @@ class AppPrefs {
   String? get qrisPayload => _store.getString('qris_payload');
   Future<void> setQrisPayload(String? v) => _store.setString('qris_payload', v);
 
-  /// Last income kategori used for "Terima QRIS → Sudah dibayar".
+  /// Last income kategori used when creating a QRIS bill (Terima QRIS).
   String? get kategoriQrisTerakhir => _store.getString('qris_kategori');
   Future<void> setKategoriQrisTerakhir(String? v) => _store.setString('qris_kategori', v);
 }

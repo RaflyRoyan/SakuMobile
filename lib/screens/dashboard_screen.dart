@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/models.dart';
 import '../app.dart';
+import '../split/tagihan_qris.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -18,15 +19,17 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AsyncView<(Dashboard, List<SplitRingkas>)>(
+    return AsyncView<(Dashboard, List<SplitRingkas>, List<TagihanQris>)>(
       load: () async {
         final api = context.api;
-        // Split list is optional on Beranda: never fail the dashboard for it.
+        // Split & QRIS lists are optional on Beranda: never fail the dashboard for them.
         final split = api.split().catchError((_) => <SplitRingkas>[]);
-        return (await api.dashboard(), await split);
+        final qris = api.tagihanQris().catchError((_) => <TagihanQris>[]);
+        return (await api.dashboard(), await split, await qris);
       },
       builder: (context, data, _) {
-        final (d, splits) = data;
+        final (d, splits, tagihan) = data;
+        final qrisMenunggu = tagihan.where((t) => !t.lunas).toList();
         final belum = splits.where((s) => s.belumLunas.jumlah > 0).toList();
         final nav = Navigator.of(context);
         final r = d.ringkasan;
@@ -63,6 +66,14 @@ class DashboardScreen extends StatelessWidget {
                   orang: belum.fold<int>(0, (n, s) => n + s.belumLunas.jumlah),
                   nominal: belum.fold<int>(0, (n, s) => n + s.belumLunas.nominal),
                   onTap: () => nav.pushNamed(Routes.split),
+                ),
+              ],
+              if (qrisMenunggu.isNotEmpty) ...[
+                SizedBox(height: belum.isNotEmpty ? 10 : 16),
+                _TagihanQrisCard(
+                  jumlah: qrisMenunggu.length,
+                  nominal: totalMenunggu(qrisMenunggu),
+                  onTap: () => nav.pushNamed(Routes.terimaQris),
                 ),
               ],
               if (d.pengingat.isNotEmpty) ...[
@@ -526,6 +537,35 @@ class _SplitBelumCard extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// Unpaid QRIS bills (Terima QRIS).
+class _TagihanQrisCard extends StatelessWidget {
+  const _TagihanQrisCard({required this.jumlah, required this.nominal, required this.onTap});
+
+  final int jumlah;
+  final int nominal;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SakuCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      child: Row(children: [
+        const IconTile(icon: Icons.qr_code_2_rounded, bg: AppColors.inBg, fg: AppColors.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Tagihan QRIS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            const SizedBox(height: 1),
+            Text('$jumlah belum dibayar · ${rupiah(nominal)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+      ]),
     );
   }
 }

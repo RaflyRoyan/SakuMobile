@@ -154,33 +154,110 @@ void main() {
     expect(find.text('Lengkapi nama dan harga tiap item.'), findsOneWidget);
   });
 
-  testWidgets('Terima QRIS: dynamic QR then record the income', (tester) async {
+  testWidgets('Beranda shows the unpaid QRIS bills card', (tester) async {
+    final nav = await start(tester);
+    expect(find.text('1 belum dibayar · Rp 25.000'), findsOneWidget);
+    server.qrisPayload = qrisContoh;
+    await tester.tap(find.text('Tagihan QRIS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Menunggu bayar'), findsOneWidget);
+    expect(find.text('1 · Rp 25.000'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Terakhir dibayar'), 200, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+    expect(nav.canPop(), isTrue);
+  });
+
+  testWidgets('Terima QRIS: create a bill, show its QR, then mark it paid', (tester) async {
     final nav = await start(tester);
     server.qrisPayload = qrisContoh;
     nav.pushNamed(Routes.terimaQris);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '25000');
+
+    await tester.enterText(find.byType(TextField).first, '30000');
     await tester.tap(find.text('Buat QRIS'));
     await tester.pumpAndSettle();
+    expect(find.text('Pilih kategori pemasukan.'), findsOneWidget, reason: 'no last kategori yet');
+    expect(server.requests.where((r) => r.url.path.endsWith('/tagihan-qris') && r.method == 'POST'), isEmpty);
 
-    expect(find.text('Rp 25.000'), findsOneWidget);
+    await tester.tap(find.text('Pemasukan lain'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat QRIS'));
+    await tester.pumpAndSettle();
+    final body = lastBody('POST', '/tagihan-qris');
+    expect(body, {'nominal': 30000, 'keterangan': '', 'akunId': 'AK-gp', 'kategoriId': 'KT-lain'});
+
+    // Detail mode with the dynamic QR.
+    expect(find.text('Scan untuk membayar'), findsOneWidget);
+    expect(find.text('Rp 30.000'), findsOneWidget);
     final qr = tester.widget<QrImageView>(find.byType(QrImageView));
     expect(qr.size, greaterThanOrEqualTo(240));
-    final payload = parseQris(qrisDinamis(qrisContoh, 25000));
-    expect(payload.ok, isTrue);
+    expect(parseQris(qrisDinamis(qrisContoh, 30000)).ok, isTrue);
+
+    await tester.tap(find.text('Bagikan'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Bagikan'));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pumpAndSettle();
+    expect(media.shared.single.teks, 'Pembayaran: Rp 30.000. Bayar lewat QRIS di gambar ya.');
+    await nav.maybePop(); // close the share sheet
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Sudah dibayar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pemasukan lain'));
+    expect(find.text('Catat Rp 30.000 sebagai pemasukan ke GoPay · Pemasukan lain.'), findsOneWidget);
+    await tester.tap(find.text('Simpan pemasukan'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    final lunas = lastBody('PUT', '/tagihan-qris/TQ-new/lunas');
+    expect(lunas['lunas'], isTrue);
+    expect(lunas['tanggal'], matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
+    expect(find.text('Pemasukan Rp 30.000 tercatat'), findsOneWidget);
+    expect(find.text('Buat QRIS'), findsOneWidget, reason: 'back to the list');
+    expect(find.text('1 · Rp 25.000'), findsOneWidget);
+
+    // Next bill defaults to the last kategori.
+    await tester.enterText(find.byType(TextField).first, '5000');
+    await tester.tap(find.text('Buat QRIS'));
     await tester.pumpAndSettle();
-    final body = lastBody('POST', '/transaksi');
-    expect(body, containsPair('tipe', 'masuk'));
-    expect(body, containsPair('akunId', 'AK-gp'));
-    expect(body, containsPair('nominal', 25000));
-    expect(body, containsPair('deskripsi', 'Pembayaran QRIS'));
-    expect(find.text('Buat QRIS'), findsOneWidget, reason: 'back to the form');
+    expect(lastBody('POST', '/tagihan-qris')['kategoriId'], 'KT-lain');
+  });
+
+  testWidgets('Terima QRIS: unpay, delete, and system back in detail mode', (tester) async {
+    final nav = await start(tester);
+    server.qrisPayload = qrisContoh;
+    nav.pushNamed(Routes.terimaQris);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rp 40.000'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tagihan QRIS'), findsOneWidget);
+    expect(find.byType(QrImageView), findsNothing);
+
+    await tester.tap(find.text('Tandai belum dibayar'));
+    await tester.pumpAndSettle();
+    expect(lastBody('PUT', '/tagihan-qris/TQ-0/lunas'), {'lunas': false});
+    expect(find.text('Ditandai belum dibayar'), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget, reason: 'stays in detail, QR again');
+
+    // System back returns to the list, not out of the screen.
+    await nav.maybePop();
+    await tester.pumpAndSettle();
+    expect(find.text('Buat QRIS'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('6 Nov · Kaos L'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Batalkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Batalkan tagihan?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Batalkan'));
+    await tester.pumpAndSettle();
+    expect(server.requests.any((r) => r.method == 'DELETE' && r.url.path.endsWith('/tagihan-qris/TQ-1')), isTrue);
+    expect(find.text('Tagihan dibatalkan'), findsOneWidget);
+    expect(server.tagihanQris.map((t) => t['id']), ['TQ-0']);
   });
 
   testWidgets('Terima QRIS without a saved QRIS invites to settings', (tester) async {
