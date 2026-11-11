@@ -12,6 +12,8 @@ import 'package:saku_mobile/screens/savings_screen.dart';
 import 'package:saku_mobile/screens/settings_screen.dart';
 import 'package:saku_mobile/screens/transactions_screen.dart';
 import 'package:saku_mobile/widgets/common.dart';
+import 'package:saku_mobile/widgets/label_widgets.dart';
+import 'package:saku_mobile/widgets/saku_rows.dart';
 
 import 'fake_server.dart';
 
@@ -78,6 +80,59 @@ void main() {
     expect(heights.toSet().length, 1, reason: 'a wrapped label would be taller');
   });
 
+  testWidgets('Long press a history row selects it without opening the form, then labels it', (tester) async {
+    phoneSize(tester);
+    final server = FakeServer();
+    await login(tester, server);
+    await tester.tap(find.text('Riwayat').last);
+    await tester.pumpAndSettle();
+    Finder riwayat(Finder f) => find.descendant(of: find.byType(TransactionsScreen), matching: f);
+
+    expect(riwayat(find.text('Liburan Jogja')), findsOneWidget, reason: 'label badge on TR-2');
+
+    await tester.longPress(riwayat(find.text('Kopi susu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit transaksi'), findsNothing, reason: 'long press must not open the form');
+    expect(find.text('1 dipilih'), findsOneWidget);
+    expect(find.text('Batal'), findsOneWidget);
+    final cek = tester.widget<Checkbox>(find.descendant(of: find.ancestor(of: riwayat(find.text('Kopi susu')), matching: find.byType(TransaksiRow)), matching: find.byType(Checkbox)));
+    expect(cek.value, isTrue);
+
+    // Tap toggles selection instead of opening the form.
+    await tester.tap(riwayat(find.text('Proyek freelance')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 dipilih'), findsOneWidget);
+    expect(find.text('Edit transaksi'), findsNothing);
+
+    await tester.tap(find.text('Beri label'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 transaksi dipilih.'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byType(BeriLabelSheet), matching: find.byType(TextField)), 'liburan JOGJA');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    await tester.pumpAndSettle();
+
+    final put = server.requests.lastWhere((r) => r.method == 'PUT' && r.url.path.endsWith('/transaksi/label'));
+    expect(jsonDecode(put.body), {'ids': ['TR-1', 'TR-3'], 'label': 'liburan JOGJA'});
+    expect(find.text('2 transaksi diberi label Liburan Jogja'), findsOneWidget, reason: 'label as saved by the server');
+    expect(find.text('2 dipilih'), findsNothing, reason: 'select mode closed');
+    expect(riwayat(find.text('Liburan Jogja')), findsNWidgets(3));
+
+    // Filter by label: all periods + summary card; clearing goes back to the active period.
+    await tester.ensureVisible(riwayat(find.text('Label')));
+    await tester.pumpAndSettle();
+    await tester.tap(riwayat(find.text('Label')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Liburan Jogja').last);
+    await tester.pumpAndSettle();
+    final list = server.requests.lastWhere((r) => r.url.path.endsWith('/api/transaksi'));
+    expect(list.url.queryParameters, containsPair('periodeId', 'semua'));
+    expect(list.url.queryParameters, containsPair('label', 'Liburan Jogja'));
+    expect(riwayat(find.text('Semua periode')), findsOneWidget);
+    expect(riwayat(find.text('Transfer tidak dihitung.')), findsOneWidget);
+    expect(riwayat(find.text('3 transaksi · 3 Nov 2026 – 5 Nov 2026')), findsOneWidget);
+  });
+
   testWidgets('Setor sheet: "Semua saldo" fills the default account balance, then saves', (tester) async {
     phoneSize(tester);
     final server = FakeServer();
@@ -116,6 +171,31 @@ void main() {
     expect(body.containsKey('keterangan'), isFalse, reason: 'empty keterangan uses the server default');
     expect(find.text('Disetor ke tabungan'), findsOneWidget);
     expect(find.byType(SetorSheet), findsNothing);
+  });
+
+  testWidgets('A Tabungan transaction opens the Tabungan tab, not the edit form', (tester) async {
+    phoneSize(tester);
+    final server = FakeServer();
+    transaksiList.first['kodeSistem'] = 'SETOR_TABUNGAN';
+    await login(tester, server);
+    await tester.tap(find.text('Riwayat').last);
+    await tester.pumpAndSettle();
+    Finder riwayat(Finder f) => find.descendant(of: find.byType(TransactionsScreen), matching: f);
+    expect(riwayat(find.byType(TabunganBadge)), findsOneWidget);
+
+    await tester.tap(riwayat(find.text('Kopi susu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit transaksi'), findsNothing);
+    expect(find.text('Setor sekarang').hitTestable(), findsOneWidget, reason: 'Tabungan tab is showing');
+
+    // Deep link to the edit form: locked, with a way to the Tabungan menu.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pushNamed(Routes.editTransaction, arguments: 'TR-1');
+    await tester.pumpAndSettle();
+    expect(find.text('Transaksi setor tabungan hanya bisa diubah lewat menu Tabungan.'), findsOneWidget);
+    await tester.tap(find.text('Buka Tabungan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buka Tabungan'), findsNothing);
+    expect(find.text('Setor sekarang').hitTestable(), findsOneWidget);
   });
 
   testWidgets('Swipe left on a history row deletes it after confirmation', (tester) async {

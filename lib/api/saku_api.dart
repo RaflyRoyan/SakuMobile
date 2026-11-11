@@ -126,12 +126,14 @@ class SakuApi {
   Future<void> hapusTagihanQris(String id) => client.delete<dynamic>('/tagihan-qris/$id');
 
   // ── Transaksi
-  Future<HalamanTransaksi> transaksi({String? periodeId, String? akunId, String? tipe, String? q, int halaman = 1, int ukuran = 50}) async =>
+  /// `periodeId: 'semua'` = all periods; [label] matches case-insensitively.
+  Future<HalamanTransaksi> transaksi({String? periodeId, String? akunId, String? tipe, String? q, String? label, int halaman = 1, int ukuran = 50}) async =>
       HalamanTransaksi.fromJson(await client.get<Json>('/transaksi', query: {
         'periodeId': periodeId,
         'akunId': akunId,
         'tipe': tipe,
         'q': q,
+        'label': label,
         'halaman': '$halaman',
         'ukuran': '$ukuran',
       }));
@@ -140,6 +142,17 @@ class SakuApi {
   Future<Transaksi> buatTransaksi(TransaksiInput input) async => Transaksi.fromJson(await client.post<Json>('/transaksi', input.toJson()));
   Future<Transaksi> ubahTransaksi(String id, TransaksiInput input) async => Transaksi.fromJson(await client.put<Json>('/transaksi/$id', input.toJson()));
   Future<void> hapusTransaksi(String id) => client.delete<dynamic>('/transaksi/$id');
+
+  // ── Label transaksi
+  Future<List<LabelDipakai>> labelTransaksi() async => _list(await client.get<List>('/transaksi/label'), LabelDipakai.fromJson);
+  Future<RingkasanLabel> ringkasanLabel(String label) async =>
+      RingkasanLabel.fromJson(await client.get<Json>('/transaksi/label/ringkasan', query: {'label': label}));
+
+  /// Sets (or clears with null) the label of many transactions; returns the label as saved by the server.
+  Future<({String? label, int jumlah})> beriLabel(List<String> ids, String? label) async {
+    final j = await client.put<Json>('/transaksi/label', {'ids': ids, 'label': label});
+    return (label: j['label'] as String?, jumlah: (j['jumlah'] as num?)?.toInt() ?? ids.length);
+  }
 
   // ── Tabungan
   Future<Tabungan> tabungan() async => Tabungan.fromJson(await client.get<Json>('/tabungan'));

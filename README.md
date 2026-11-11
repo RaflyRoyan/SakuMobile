@@ -8,6 +8,7 @@ Aplikasi ini adalah klien Flutter untuk **Saku API**: Hono di Vercel dengan data
 
 - **Beranda**: total saldo semua akun, persentase dana terpakai, akun, tabungan, anggaran, pengeluaran terbesar, transaksi terakhir, pengingat langganan, dan tagihan split bill yang belum dibayar.
 - **Transaksi**: keluar, masuk, dan transfer (dengan biaya admin), kategori bertingkat, edit, dan hapus (geser ke kiri di Riwayat).
+- **Label transaksi** (mis. "Liburan Jogja"): tekan lama di Riwayat untuk memilih banyak transaksi lalu beri label, filter per label lintas periode dengan ringkasan keluar/masuk dan rincian per kategori.
 - **Anggaran** per kelompok kategori, dengan status aman / hampir / lewat.
 - **Tabungan**: setor langsung dari saldo akun kapan saja di periode aktif (bukan pengeluaran), setoran otomatis dari sisa saldo saat tutup buku, dan tarik tabungan.
 - **Langganan berulang** dengan notifikasi lokal pukul 08.00 WIB menjelang jatuh tempo.

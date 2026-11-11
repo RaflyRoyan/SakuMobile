@@ -5,20 +5,25 @@ import '../api/models.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
+import '../utils/label.dart';
 import '../widgets/async_view.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/kategori_picker.dart';
+import '../widgets/label_widgets.dart';
 import 'home_shell.dart';
 
 class _FormData {
-  _FormData({required this.akun, required this.kategori, required this.kelompok, this.aktif, this.tx});
+  _FormData({required this.akun, required this.kategori, required this.kelompok, this.aktif, this.tx, this.labels = const []});
 
   final List<Akun> akun;
   final List<Kategori> kategori;
   final List<KelompokKategori> kelompok;
   final Periode? aktif;
   final Transaksi? tx;
+
+  /// Labels already used, for suggestions.
+  final List<LabelDipakai> labels;
 }
 
 /// Create a transaction, or edit/delete one when [editId] is given.
@@ -35,6 +40,8 @@ class AddTransactionScreen extends StatelessWidget {
       api.kategori(termasukNonaktif: true),
       api.kelompokKategori(),
       api.periodeAktif(),
+      // Suggestions only: never fail the form for them.
+      api.labelTransaksi().catchError((_) => <LabelDipakai>[]),
       if (editId != null) api.detailTransaksi(editId!),
     ]);
     return _FormData(
@@ -42,7 +49,8 @@ class AddTransactionScreen extends StatelessWidget {
       kategori: results[1] as List<Kategori>,
       kelompok: results[2] as List<KelompokKategori>,
       aktif: results[3] as Periode?,
-      tx: editId != null ? results[4] as Transaksi : null,
+      labels: results[4] as List<LabelDipakai>,
+      tx: editId != null ? results[5] as Transaksi : null,
     );
   }
 
@@ -111,6 +119,8 @@ class _TransaksiFormState extends State<_TransaksiForm> {
   final _nominal = TextEditingController();
   final _admin = TextEditingController();
   final _desk = TextEditingController();
+  final _label = TextEditingController();
+  final _labelFocus = FocusNode();
 
   late TipeTransaksi _tipe;
   late DateTime _tanggal;
@@ -128,6 +138,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
   @override
   void initState() {
     super.initState();
+    _labelFocus.addListener(() => setState(() {}));
     final tx = _tx;
     if (tx != null) {
       _tipe = tx.tipe;
@@ -138,6 +149,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
       _nominal.text = thousands(tx.nominal);
       if (tx.biayaAdmin > 0) _admin.text = thousands(tx.biayaAdmin);
       _desk.text = tx.deskripsi;
+      _label.text = tx.label ?? '';
     } else {
       _tipe = TipeTransaksi.keluar;
       _tanggal = todayWib();
@@ -150,6 +162,8 @@ class _TransaksiFormState extends State<_TransaksiForm> {
     _nominal.dispose();
     _admin.dispose();
     _desk.dispose();
+    _label.dispose();
+    _labelFocus.dispose();
     super.dispose();
   }
 
@@ -222,6 +236,8 @@ class _TransaksiFormState extends State<_TransaksiForm> {
       nominal: nominal!,
       biayaAdmin: parseNominal(_admin.text) ?? 0,
       deskripsi: _desk.text.trim(),
+      label: _label.text.trim().isEmpty ? null : _label.text.trim(),
+      sertakanLabel: true,
     );
     setState(() {
       _busy = true;
@@ -280,6 +296,12 @@ class _TransaksiFormState extends State<_TransaksiForm> {
   }
 
   String? _err(String f) => _errors[f]?.firstOrNull;
+
+  /// Label suggestions for what is typed (an exact match needs no chip).
+  List<LabelDipakai> get _saranLabel {
+    final t = _label.text.trim().toLowerCase();
+    return saranLabel(widget.data.labels, t, maks: 5).where((l) => l.label.toLowerCase() != t).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -351,6 +373,47 @@ class _TransaksiFormState extends State<_TransaksiForm> {
                 ),
               ),
             ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const SizedBox(width: 96, child: Text('Label', style: TextStyle(fontSize: 13, color: AppColors.muted))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _label,
+                  focusNode: _labelFocus,
+                  enabled: !_locked,
+                  maxLength: maxLabel,
+                  textCapitalization: TextCapitalization.words,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'Opsional, mis. Liburan Jogja',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
+                    counterText: '',
+                    errorText: _err('label'),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+            ]),
+            if (_labelFocus.hasFocus && _saranLabel.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: 108, bottom: 8),
+                child: SaranLabelChips(
+                  saran: _saranLabel,
+                  onPilih: (l) => setState(() {
+                    _label.text = l;
+                    _label.selection = TextSelection.collapsed(offset: l.length);
+                  }),
+                ),
+              ),
           ]),
         ),
       ]),

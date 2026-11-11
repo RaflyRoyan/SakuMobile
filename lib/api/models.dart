@@ -286,6 +286,7 @@ class Transaksi {
     required this.deskripsi,
     this.berulangId,
     this.createdAt,
+    this.label,
     this.peringatan = const [],
   });
 
@@ -306,6 +307,7 @@ class Transaksi {
         deskripsi: _str(j['deskripsi']),
         berulangId: _strOrNull(j['berulangId']),
         createdAt: _strOrNull(j['createdAt']),
+        label: _strOrNull(j['label']),
         peringatan: (j['peringatan'] as List?)?.map((e) => '$e').toList() ?? const [],
       );
 
@@ -325,6 +327,9 @@ class Transaksi {
   final String deskripsi;
   final String? berulangId;
   final String? createdAt;
+
+  /// Free-form label (e.g. "Liburan Jogja"); null = none.
+  final String? label;
   final List<String> peringatan;
 
   bool get isTarikTabungan => kodeSistem == KodeSistem.tarikTabungan;
@@ -610,6 +615,8 @@ class TransaksiInput {
     required this.nominal,
     this.biayaAdmin = 0,
     this.deskripsi = '',
+    this.label,
+    this.sertakanLabel = false,
   });
 
   final TipeTransaksi tipe;
@@ -621,6 +628,10 @@ class TransaksiInput {
   final int biayaAdmin;
   final String deskripsi;
 
+  /// Sent only when [sertakanLabel]; on PUT a missing `label` keeps the old one, null clears it.
+  final String? label;
+  final bool sertakanLabel;
+
   Json toJson() => {
         'tipe': tipe.name,
         'tanggal': tanggal,
@@ -630,6 +641,7 @@ class TransaksiInput {
         'nominal': nominal,
         if (tipe == TipeTransaksi.transfer) 'biayaAdmin': biayaAdmin,
         'deskripsi': deskripsi,
+        if (sertakanLabel) 'label': label,
       };
 }
 
@@ -910,4 +922,39 @@ class TagihanQris {
 
   /// Income transaction id; only set when [lunas].
   final String? transaksiId;
+}
+
+/// A label the user has used (`GET /transaksi/label`), most used first.
+class LabelDipakai {
+  const LabelDipakai({required this.label, required this.jumlah});
+
+  factory LabelDipakai.fromJson(Json j) => LabelDipakai(label: _str(j['label']), jumlah: _int(j['jumlah']));
+
+  final String label;
+  final int jumlah;
+}
+
+/// Totals of one label across all periods (`GET /transaksi/label/ringkasan`). Transfers excluded.
+class RingkasanLabel {
+  const RingkasanLabel({required this.label, required this.jumlah, required this.masuk, required this.keluar, this.dari, this.sampai, this.perKategori = const []});
+
+  factory RingkasanLabel.fromJson(Json j) => RingkasanLabel(
+        label: _str(j['label']),
+        jumlah: _int(j['jumlah']),
+        masuk: _int(j['masuk']),
+        keluar: _int(j['keluar']),
+        dari: _strOrNull(j['dari']),
+        sampai: _strOrNull(j['sampai']),
+        perKategori: _list(j['perKategori'], (k) => (kategoriId: _str(k['kategoriId']), kategoriNama: _str(k['kategoriNama']), nominal: _int(k['nominal']))),
+      );
+
+  final String label;
+  final int jumlah;
+  final int masuk;
+  final int keluar;
+  final String? dari;
+  final String? sampai;
+
+  /// Spending only, biggest first.
+  final List<({String kategoriId, String kategoriNama, int nominal})> perKategori;
 }

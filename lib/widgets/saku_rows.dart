@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../api/models.dart';
 import '../app.dart';
+import '../screens/home_shell.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import 'common.dart';
+import 'label_widgets.dart';
 
 const _badgePalette = [
   (AppColors.transferBg, AppColors.transfer),
@@ -33,9 +35,17 @@ String jenisAkunLabel(String jenis) => switch (jenis) { 'bank' => 'Bank', 'ewall
 
 /// One transaction line, used by the dashboard and history.
 class TransaksiRow extends StatelessWidget {
-  const TransaksiRow({super.key, required this.tx, this.showDate = false, this.horizontalPadding = 0});
+  const TransaksiRow({super.key, required this.tx, this.showDate = false, this.horizontalPadding = 0, this.onTap, this.onLongPress, this.memilih = false, this.dipilih = false});
 
   final Transaksi tx;
+
+  /// Overrides the default tap (open the edit form).
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  /// Multi-select mode: shows a checkbox; [dipilih] highlights the row.
+  final bool memilih;
+  final bool dipilih;
 
   /// Inner horizontal padding (used when the card itself has none, e.g. swipeable rows).
   final double horizontalPadding;
@@ -56,12 +66,24 @@ class TransaksiRow extends StatelessWidget {
     if (showDate) parts.add(tglRelatif(tx.tanggal));
     final ini = tx.tipe == TipeTransaksi.transfer ? 'TF' : inisial(tx.judul);
 
-    return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(Routes.editTransaction, arguments: tx.id),
+    final row = InkWell(
+      onTap: onTap ??
+          (tx.milikTabungan ? () => bukaTabungan(context) : () => Navigator.of(context).pushNamed(Routes.editTransaction, arguments: tx.id)),
+      onLongPress: onLongPress,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 12, horizontal: horizontalPadding),
         child: Row(
           children: [
+            if (memilih) ...[
+              ExcludeSemantics(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: Checkbox(value: dipilih, onChanged: onTap == null ? null : (_) => onTap!(), activeColor: AppColors.primary),
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
             IconTile.forTx(tx.tipe, ini),
             const SizedBox(width: 12),
             Expanded(
@@ -71,6 +93,13 @@ class TransaksiRow extends StatelessWidget {
                   Text(tx.judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(parts.join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  if (tx.label != null || tx.milikTabungan) ...[
+                    const SizedBox(height: 4),
+                    Wrap(spacing: 6, runSpacing: 4, children: [
+                      if (tx.milikTabungan) const TabunganBadge(),
+                      if (tx.label != null) LabelBadge(tx.label!),
+                    ]),
+                  ],
                 ],
               ),
             ),
@@ -89,6 +118,11 @@ class TransaksiRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!memilih) return row;
+    return Semantics(
+      checked: dipilih,
+      child: ColoredBox(color: dipilih ? AppColors.inBg : AppColors.surface, child: row),
     );
   }
 }

@@ -19,7 +19,7 @@ final akunList = [
   _akunJson('AK-gp', 'GoPay', 'ewallet', 247000),
 ];
 
-Map<String, dynamic> tx(String id, String tanggal, String tipe, int nominal, String desk, {String? kategori, String akun = 'GoPay', String? tujuan, int admin = 0}) => {
+Map<String, dynamic> tx(String id, String tanggal, String tipe, int nominal, String desk, {String? kategori, String akun = 'GoPay', String? tujuan, int admin = 0, String? label}) => {
       'id': id,
       'periodeId': 'PR-aktif',
       'tanggal': tanggal,
@@ -36,6 +36,7 @@ Map<String, dynamic> tx(String id, String tanggal, String tipe, int nominal, Str
       'deskripsi': desk,
       'berulangId': null,
       'createdAt': null,
+      'label': label,
     };
 
 /// Mutable so DELETE is visible to later GETs; reset per FakeServer.
@@ -43,7 +44,7 @@ List<Map<String, dynamic>> transaksiList = _seedTransaksi();
 
 List<Map<String, dynamic>> _seedTransaksi() => [
   tx('TR-1', '2026-11-05', 'keluar', 28000, 'Kopi susu', kategori: 'Kopi'),
-  tx('TR-2', '2026-11-04', 'keluar', 50000, 'Bensin motor', kategori: 'Bensin', akun: 'Jago'),
+  tx('TR-2', '2026-11-04', 'keluar', 50000, 'Bensin motor', kategori: 'Bensin', akun: 'Jago', label: 'Liburan Jogja'),
   tx('TR-3', '2026-11-03', 'masuk', 750000, 'Proyek freelance', kategori: 'Pemasukan lain', akun: 'Jago'),
   tx('TR-4', '2026-10-25', 'transfer', 2000000, 'Bagi gaji', akun: 'BCA', tujuan: 'Mandiri', admin: 2500),
 ];
@@ -288,8 +289,45 @@ class FakeServer {
         });
       case ('GET', '/transaksi'):
         final tipe = req.url.queryParameters['tipe'];
-        final data = transaksiList.where((t) => tipe == null || t['tipe'] == tipe).toList();
+        final label = req.url.queryParameters['label']?.toLowerCase();
+        final data = transaksiList
+            .where((t) => (tipe == null || t['tipe'] == tipe) && (label == null || (t['label'] as String?)?.toLowerCase() == label))
+            .toList();
         return json({'data': data, 'total': data.length, 'halaman': 1, 'ukuran': 50});
+      case ('GET', '/transaksi/label'):
+        final hitung = <String, int>{};
+        for (final t in transaksiList) {
+          final l = t['label'] as String?;
+          if (l != null) hitung[l] = (hitung[l] ?? 0) + 1;
+        }
+        return json([for (final e in hitung.entries) {'label': e.key, 'jumlah': e.value}]);
+      case ('GET', '/transaksi/label/ringkasan'):
+        final l = req.url.queryParameters['label']!.toLowerCase();
+        final isi = transaksiList.where((t) => (t['label'] as String?)?.toLowerCase() == l).toList();
+        int jumlah(String tipe) => isi.where((t) => t['tipe'] == tipe).fold(0, (n, t) => n + (t['nominal'] as int));
+        return json({
+          'label': isi.firstOrNull?['label'] ?? l,
+          'jumlah': isi.length,
+          'masuk': jumlah('masuk'),
+          'keluar': jumlah('keluar'),
+          'dari': isi.isEmpty ? null : isi.last['tanggal'],
+          'sampai': isi.isEmpty ? null : isi.first['tanggal'],
+          'perKategori': [
+            for (final t in isi.where((t) => t['tipe'] == 'keluar')) {'kategoriId': t['kategoriId'], 'kategoriNama': t['kategoriNama'], 'nominal': t['nominal']},
+          ],
+        });
+      case ('PUT', '/transaksi/label'):
+        final b = jsonDecode(req.body) as Map;
+        final ids = (b['ids'] as List).cast<String>().toSet();
+        final input = b['label'] as String?;
+        // The server keeps the existing spelling of a label (case-insensitive).
+        final label = input == null
+            ? null
+            : transaksiList.map((t) => t['label'] as String?).firstWhere((l) => l?.toLowerCase() == input.toLowerCase(), orElse: () => input);
+        for (final t in transaksiList) {
+          if (ids.contains(t['id'])) t['label'] = label;
+        }
+        return json({'label': label, 'jumlah': ids.length});
       case ('GET', '/transaksi/TR-1'):
         return json(transaksiList.first);
       case ('POST', '/transaksi'):
