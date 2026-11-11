@@ -78,6 +78,21 @@ class SessionController extends ChangeNotifier {
     services.pengingat.batalSemua();
   }
 
+  /// Tab requested from outside HomeShell (e.g. a Tabungan transaction tapped
+  /// in Riwayat or in the edit form). HomeShell listens and switches tabs.
+  final tabDiminta = ValueNotifier<int?>(null);
+
+  void bukaTab(int tab) {
+    tabDiminta.value = null;
+    tabDiminta.value = tab;
+  }
+
+  @override
+  void dispose() {
+    tabDiminta.dispose();
+    super.dispose();
+  }
+
   /// Call after any write so every visible screen refetches.
   void dataChanged() {
     _dataVersion++;

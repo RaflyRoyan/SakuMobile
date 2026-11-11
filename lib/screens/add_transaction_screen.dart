@@ -9,6 +9,7 @@ import '../widgets/async_view.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/kategori_picker.dart';
+import 'home_shell.dart';
 
 class _FormData {
   _FormData({required this.akun, required this.kategori, required this.kelompok, this.aktif, this.tx});
@@ -121,7 +122,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
   String? _formError;
 
   Transaksi? get _tx => widget.data.tx;
-  bool get _locked => _tx?.isTarikTabungan ?? false;
+  bool get _locked => _tx?.milikTabungan ?? false;
   bool get _tertutup => _tx != null && _tx!.periodeId != widget.data.aktif?.id;
 
   @override
@@ -367,11 +368,13 @@ class _TransaksiFormState extends State<_TransaksiForm> {
                   bg: AppColors.background,
                   fg: AppColors.ink,
                   borderColor: AppColors.borderStrong,
-                  child: const Text.rich(TextSpan(children: [
-                    TextSpan(text: 'Transaksi ini dibuat otomatis dari '),
-                    TextSpan(text: 'Tarik Tabungan', style: TextStyle(fontWeight: FontWeight.w700)),
-                    TextSpan(text: '. Ubah atau hapus lewat menu Tabungan.'),
-                  ])),
+                  child: _tx!.isSetorTabungan
+                      ? const Text('Transaksi setor tabungan hanya bisa diubah lewat menu Tabungan.')
+                      : const Text.rich(TextSpan(children: [
+                          TextSpan(text: 'Transaksi ini dibuat otomatis dari '),
+                          TextSpan(text: 'Tarik Tabungan', style: TextStyle(fontWeight: FontWeight.w700)),
+                          TextSpan(text: '. Ubah atau hapus lewat menu Tabungan.'),
+                        ])),
                 ),
                 const SizedBox(height: 18),
               ],
@@ -444,7 +447,11 @@ class _TransaksiFormState extends State<_TransaksiForm> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
           child: _locked
-              ? OutlineBtn('Kembali', height: 54, radius: 16, fontSize: 16, color: AppColors.primary, borderColor: AppColors.primary, onPressed: () => Navigator.pop(context))
+              ? Row(children: [
+                  Expanded(child: OutlineBtn('Kembali', height: 54, radius: 16, fontSize: 16, onPressed: () => Navigator.pop(context))),
+                  const SizedBox(width: 10),
+                  Expanded(child: PrimaryButton('Buka Tabungan', height: 54, onPressed: () => bukaTabungan(context))),
+                ])
               : Row(
                   children: [
                     if (tx != null) ...[

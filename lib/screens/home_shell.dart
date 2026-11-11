@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
 import 'budget_screen.dart';
 import 'dashboard_screen.dart';
@@ -15,6 +16,14 @@ abstract final class HomeTab {
   static const tabungan = 3;
 }
 
+/// Opens the Tabungan tab from anywhere: closes routes above the top-most home
+/// route (not `isFirst`: `initialRoute` also stacks a `/` route under splash).
+void bukaTabungan(BuildContext context) {
+  final session = context.session;
+  Navigator.of(context).popUntil(ModalRoute.withName(Routes.home));
+  session.bukaTab(HomeTab.tabungan);
+}
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -26,6 +35,29 @@ class _HomeShellState extends State<HomeShell> {
   int _index = HomeTab.beranda;
 
   void _select(int i) => setState(() => _index = i);
+
+  ValueNotifier<int?>? _diminta;
+
+  void _onDiminta() {
+    final t = _diminta?.value;
+    if (t != null && mounted) _select(t);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final d = AppScope.read(context).tabDiminta;
+    if (d != _diminta) {
+      _diminta?.removeListener(_onDiminta);
+      _diminta = d..addListener(_onDiminta);
+    }
+  }
+
+  @override
+  void dispose() {
+    _diminta?.removeListener(_onDiminta);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -145,6 +145,9 @@ class SakuApi {
   Future<Tabungan> tabungan() async => Tabungan.fromJson(await client.get<Json>('/tabungan'));
   Future<void> tarikTabungan({required String akunId, required int nominal, required String keterangan, String? tanggal}) =>
       client.post<dynamic>('/tabungan/tarik', {'akunId': akunId, 'nominal': nominal, 'keterangan': keterangan, 'tanggal': ?tanggal});
+  /// Setor langsung dari saldo akun periode aktif. `tanggal` default hari ini (server), `keterangan` default "Setor tabungan".
+  Future<void> setorTabungan({required String akunId, required int nominal, String? tanggal, String? keterangan}) =>
+      client.post<dynamic>('/tabungan/setor', {'akunId': akunId, 'nominal': nominal, 'tanggal': ?tanggal, 'keterangan': ?keterangan});
   Future<void> hapusTabungan(String id) => client.delete<dynamic>('/tabungan/$id');
 
   // ── Berulang

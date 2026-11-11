@@ -107,6 +107,28 @@ class Kategori {
   final bool aktif;
   final String? kelompokId;
   final String? kelompokNama;
+
+  bool get milikTabungan => KodeSistem.milikTabungan(kodeSistem);
+}
+
+/// Known `kodeSistem` values of system categories. The field stays a plain
+/// string so unknown codes from a newer server never break parsing.
+abstract final class KodeSistem {
+  static const tarikTabungan = 'TARIK_TABUNGAN';
+  static const setorTabungan = 'SETOR_TABUNGAN';
+
+  /// Transactions with these codes are managed from the Tabungan menu only.
+  static bool milikTabungan(String? kode) => kode == tarikTabungan || kode == setorTabungan;
+}
+
+/// `RiwayatTabungan.jenis`; [lainnya] for values this app doesn't know yet.
+enum JenisTabungan {
+  setor,
+  simpan,
+  tarik,
+  lainnya;
+
+  static JenisTabungan parse(Object? v) => switch (v) { 'setor' => setor, 'simpan' => simpan, 'tarik' => tarik, _ => lainnya };
 }
 
 class KelompokKategori {
@@ -180,6 +202,7 @@ class RingkasanAkun {
     required this.keluar,
     required this.biayaAdmin,
     required this.saldoAkhir,
+    this.ditabung = 0,
   });
 
   factory RingkasanAkun.fromJson(Json j) => RingkasanAkun(
@@ -191,6 +214,7 @@ class RingkasanAkun {
         keluar: _int(j['keluar']),
         biayaAdmin: _int(j['biayaAdmin']),
         saldoAkhir: _int(j['saldoAkhir']),
+        ditabung: _int(j['ditabung']),
       );
 
   final String akunId;
@@ -201,6 +225,9 @@ class RingkasanAkun {
   final int keluar;
   final int biayaAdmin;
   final int saldoAkhir;
+
+  /// Setor langsung ke tabungan dari akun ini (0 kalau server lama tidak mengirimnya).
+  final int ditabung;
 }
 
 class Ringkasan {
@@ -300,7 +327,11 @@ class Transaksi {
   final String? createdAt;
   final List<String> peringatan;
 
-  bool get isTarikTabungan => kodeSistem == 'TARIK_TABUNGAN';
+  bool get isTarikTabungan => kodeSistem == KodeSistem.tarikTabungan;
+  bool get isSetorTabungan => kodeSistem == KodeSistem.setorTabungan;
+
+  /// Dibuat oleh menu Tabungan (tarik atau setor): tidak bisa diubah/dihapus lewat /transaksi.
+  bool get milikTabungan => KodeSistem.milikTabungan(kodeSistem);
 
   /// Text shown as the row title.
   String get judul {
@@ -498,8 +529,13 @@ class RiwayatTabungan {
   final String id;
   final String tanggal;
 
-  /// `setor` / `tarik`.
+  /// `setor` (sisa saat tutup periode), `simpan` (setor langsung) atau `tarik`.
   final String jenis;
+
+  JenisTabungan get jenisTabungan => JenisTabungan.parse(jenis);
+
+  /// Uang masuk ke tabungan (setor atau simpan).
+  bool get masuk => jenisTabungan == JenisTabungan.setor || jenisTabungan == JenisTabungan.simpan;
   final String periodeNama;
   final String akunId;
   final String akunNama;

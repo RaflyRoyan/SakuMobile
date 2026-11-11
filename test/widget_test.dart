@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,8 +8,10 @@ import 'package:saku_mobile/app.dart';
 import 'package:saku_mobile/services/app_prefs.dart';
 import 'package:saku_mobile/services/app_services.dart';
 import 'package:saku_mobile/services/platform_services.dart';
+import 'package:saku_mobile/screens/savings_screen.dart';
 import 'package:saku_mobile/screens/settings_screen.dart';
 import 'package:saku_mobile/screens/transactions_screen.dart';
+import 'package:saku_mobile/widgets/common.dart';
 
 import 'fake_server.dart';
 
@@ -72,6 +76,46 @@ void main() {
     expect(tops.toSet().length, 1);
     final heights = [for (final l in ['Saldo awal', 'Masuk', 'Pengeluaran']) tester.getSize(find.text(l)).height];
     expect(heights.toSet().length, 1, reason: 'a wrapped label would be taller');
+  });
+
+  testWidgets('Setor sheet: "Semua saldo" fills the default account balance, then saves', (tester) async {
+    phoneSize(tester);
+    final server = FakeServer();
+    await login(tester, server);
+    await tester.scrollUntilVisible(find.text('Ditabung −100.000'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Ditabung −100.000'), findsOneWidget, reason: 'dashboard account card shows direct savings');
+
+    await tester.tap(find.text('Tabungan').last);
+    await tester.pumpAndSettle();
+    Finder tabungan(Finder f) => find.descendant(of: find.byType(SavingsScreen), matching: f);
+    expect(tabungan(find.text('Setor · Dana darurat')), findsOneWidget, reason: 'jenis simpan row');
+
+    await tester.tap(tabungan(find.text('Setor sekarang')));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(SetorSheet);
+    expect(find.descendant(of: sheet, matching: find.text('BCA · Rp 2.943.500')), findsOneWidget, reason: 'first eligible account is the default');
+
+    BusyButton tombol() => tester.widget<BusyButton>(find.descendant(of: sheet, matching: find.byType(BusyButton)));
+    expect(tombol().onPressed, isNull, reason: 'empty nominal');
+    final nominal = find.descendant(of: sheet, matching: find.byType(TextField)).first;
+    await tester.enterText(nominal, '3000000');
+    await tester.pumpAndSettle();
+    expect(tombol().onPressed, isNull, reason: 'more than the balance');
+
+    await tester.tap(find.text('Semua saldo'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(nominal).controller!.text, '2.943.500');
+    expect(tombol().onPressed, isNotNull);
+
+    await tester.tap(find.descendant(of: sheet, matching: find.byType(BusyButton)));
+    await tester.pumpAndSettle();
+    final post = server.requests.lastWhere((r) => r.method == 'POST' && r.url.path.endsWith('/tabungan/setor'));
+    final body = jsonDecode(post.body) as Map<String, dynamic>;
+    expect(body['akunId'], 'AK-bca');
+    expect(body['nominal'], 2943500);
+    expect(body.containsKey('keterangan'), isFalse, reason: 'empty keterangan uses the server default');
+    expect(find.text('Disetor ke tabungan'), findsOneWidget);
+    expect(find.byType(SetorSheet), findsNothing);
   });
 
   testWidgets('Swipe left on a history row deletes it after confirmation', (tester) async {

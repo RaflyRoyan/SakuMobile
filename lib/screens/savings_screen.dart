@@ -6,22 +6,28 @@ import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../utils/setor_tabungan.dart';
 import '../widgets/async_view.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/kategori_picker.dart';
 
 class SavingsScreen extends StatelessWidget {
   const SavingsScreen({super.key});
 
   Future<void> _hapus(BuildContext context, RiwayatTabungan r) async {
+    final simpan = r.jenisTabungan == JenisTabungan.simpan;
     final ok = await showSakuSheet<bool>(
       context,
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Batalkan tarik tabungan?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(simpan ? 'Hapus setor tabungan?' : 'Batalkan tarik tabungan?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 14),
-          Text('${rupiah(r.nominal)} dari ${r.akunNama}. Transaksi pemasukan Tarik Tabungan ikut dihapus.',
+          Text(
+              simpan
+                  ? 'Setor ${rupiah(r.nominal)} dari ${r.akunNama} dan transaksi keluarnya akan dihapus. Saldo akun kembali bertambah.'
+                  : '${rupiah(r.nominal)} dari ${r.akunNama}. Transaksi pemasukan Tarik Tabungan ikut dihapus.',
               style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5)),
           const SizedBox(height: 18),
           Row(children: [
@@ -33,15 +39,20 @@ class SavingsScreen extends StatelessWidget {
       ),
     );
     if (ok == true && context.mounted) {
-      await runAction(context, () => context.api.hapusTabungan(r.id), success: 'Tarik tabungan dibatalkan.');
+      await runAction(context, () => context.api.hapusTabungan(r.id), success: simpan ? 'Setor tabungan dihapus' : 'Tarik tabungan dibatalkan.');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AsyncView<Tabungan>(
-      load: () => context.api.tabungan(),
-      builder: (context, t, _) {
+    return AsyncView<(Tabungan, Periode?)>(
+      load: () async {
+        final api = context.api;
+        final r = await (api.tabungan(), api.periodeAktif()).wait;
+        return r;
+      },
+      builder: (context, data, _) {
+        final (t, periode) = data;
         final riwayat = t.riwayat.where((r) => r.nominal != 0).toList();
         return DefaultTextStyle.merge(
           style: const TextStyle(fontFeatures: AppTheme.tabular),
@@ -61,32 +72,53 @@ class SavingsScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(rupiah(t.total), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
                     const SizedBox(height: 6),
-                    const Text('Terisi otomatis dari sisa saldo tiap akun saat tutup buku.', style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.mintText)),
+                    const Text('Setor kapan saja dari saldo akun, sisanya masuk otomatis saat tutup buku.', style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.mintText)),
                     const SizedBox(height: 14),
-                    SizedBox(
+                    Row(children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 46,
+                          child: FilledButton(
+                            onPressed: periode == null ? null : () => showSakuSheet<void>(context, builder: (_) => SetorSheet(periode: periode)),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.mint,
+                              foregroundColor: AppColors.deep,
+                              disabledBackgroundColor: Colors.white.withValues(alpha: 0.12),
+                              disabledForegroundColor: AppColors.mintText,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                            ),
+                            child: const Text('Setor sekarang'),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
                       height: 46,
-                      child: FilledButton(
+                      child: OutlinedButton(
                         onPressed: t.perAkun.any((a) => a.saldo > 0)
                             ? () => showSakuSheet<void>(context, builder: (_) => _TarikSheet(perAkun: t.perAkun.where((a) => a.saldo > 0).toList()))
                             : null,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.mint,
-                          foregroundColor: AppColors.deep,
-                          disabledBackgroundColor: Colors.white.withValues(alpha: 0.12),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
                           disabledForegroundColor: AppColors.mintText,
+                          side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                         child: const Text('Tarik tabungan'),
                       ),
                     ),
+                      ),
+                    ]),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
               const SectionHeader('Per akun'),
               if (t.perAkun.isEmpty)
-                const SakuCard(child: Text('Belum ada tabungan. Tabungan terisi saat periode ditutup.', style: TextStyle(color: AppColors.muted)))
+                const SakuCard(child: Text('Belum ada tabungan. Setor sekarang, atau sisa saldo setiap akun masuk ke sini saat periode ditutup.', style: TextStyle(color: AppColors.muted)))
               else
                 SakuCard(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -107,21 +139,23 @@ class SavingsScreen extends StatelessWidget {
                   child: DividedColumn(children: [
                     for (final r in riwayat)
                       _Line(
-                        leading: r.jenis == 'setor'
+                        leading: r.masuk
                             ? const IconTile(text: 'IN', bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10)
                             : const IconTile(text: 'OUT', bg: AppColors.outBg, fg: AppColors.out, size: 36, radius: 10),
-                        title: r.keterangan.isNotEmpty ? r.keterangan : (r.jenis == 'setor' ? 'Sisa ${r.periodeNama}' : 'Tarik tabungan'),
-                        subtitle: '${r.akunNama} · ${r.jenis == 'setor' ? 'Setor' : 'Tarik'} · ${tglPendek(r.tanggal)}',
+                        title: _judul(r),
+                        subtitle: r.jenisTabungan == JenisTabungan.simpan
+                            ? '${r.akunNama} · ${tglPendek(r.tanggal)}'
+                            : '${r.akunNama} · ${r.masuk ? 'Setor' : 'Tarik'} · ${tglPendek(r.tanggal)}',
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              r.jenis == 'setor' ? signed(r.nominal) : signed(-r.nominal),
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.jenis == 'setor' && r.nominal >= 0 ? AppColors.primary : AppColors.out),
+                              r.masuk ? signed(r.nominal) : signed(-r.nominal),
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.masuk && r.nominal >= 0 ? AppColors.primary : AppColors.out),
                             ),
                             if (r.bisaHapus)
                               IconButton(
-                                tooltip: 'Batalkan tarik',
+                                tooltip: r.jenisTabungan == JenisTabungan.simpan ? 'Hapus setor' : 'Batalkan tarik',
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () => _hapus(context, r),
                                 icon: const Icon(Icons.undo_rounded, size: 20, color: AppColors.muted),
@@ -289,6 +323,216 @@ class _Line extends StatelessWidget {
           const SizedBox(width: 8),
           trailing,
         ],
+      ),
+    );
+  }
+}
+
+String _judul(RiwayatTabungan r) => switch (r.jenisTabungan) {
+      JenisTabungan.simpan => r.keterangan.isNotEmpty ? 'Setor · ${r.keterangan}' : 'Setor',
+      JenisTabungan.setor => r.keterangan.isNotEmpty ? r.keterangan : 'Sisa ${r.periodeNama}',
+      _ => r.keterangan.isNotEmpty ? r.keterangan : 'Tarik tabungan',
+    };
+
+/// "Setor ke tabungan": moves part of an account's balance in the active period into savings.
+class SetorSheet extends StatefulWidget {
+  const SetorSheet({super.key, required this.periode});
+
+  final Periode periode;
+
+  @override
+  State<SetorSheet> createState() => _SetorSheetState();
+}
+
+class _SetorSheetState extends State<SetorSheet> {
+  List<Akun>? _akun;
+  Object? _loadError;
+
+  /// The user's choice; the effective account is [_terpilih] (falls back to the first one).
+  String? _akunId;
+  final _nominal = TextEditingController();
+  final _ket = TextEditingController();
+  DateTime _tanggal = todayWib();
+  bool _busy = false;
+  Map<String, List<String>> _errors = {};
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatAkun();
+  }
+
+  Future<void> _muatAkun() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      final list = await context.api.akun();
+      if (mounted) setState(() => _akun = list);
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  @override
+  void dispose() {
+    _nominal.dispose();
+    _ket.dispose();
+    super.dispose();
+  }
+
+  List<Akun> get _pilihan => akunBisaSetor(_akun ?? const []);
+
+  Akun? get _terpilih {
+    final id = akunDefaultSetor(_pilihan, _akunId);
+    return _pilihan.where((a) => a.id == id).firstOrNull;
+  }
+
+  Future<void> _pickTanggal() async {
+    final r = rentangTanggalSetor(widget.periode);
+    final initial = _tanggal.isBefore(r.first) ? r.first : (_tanggal.isAfter(r.last) ? r.last : _tanggal);
+    final d = await pickDate(context, initial, first: r.first, last: r.last);
+    if (d != null) setState(() => _tanggal = d);
+  }
+
+  Future<void> _submit() async {
+    final akun = _terpilih;
+    final n = parseNominal(_nominal.text);
+    if (akun == null || n == null || !bisaSetor(n, akun.saldo ?? 0)) return;
+    setState(() {
+      _busy = true;
+      _errors = {};
+      _error = null;
+    });
+    final ket = _ket.text.trim();
+    try {
+      await context.api.setorTabungan(akunId: akun.id, nominal: n, tanggal: ymd(_tanggal), keterangan: ket.isEmpty ? null : ket);
+      if (!mounted) return;
+      context.session.dataChanged();
+      showToast(context, 'Disetor ke tabungan');
+      Navigator.pop(context);
+    } on ApiException catch (e) {
+      setState(() {
+        _errors = e.errors;
+        _error = e.errors.isEmpty ? e.title : null;
+      });
+    } catch (e) {
+      setState(() => _error = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final akun = _terpilih;
+    final saldo = akun?.saldo ?? 0;
+    final n = parseNominal(_nominal.text);
+    final lebih = n != null && akun != null && n > saldo;
+    final errTanggal = _errors['tanggal']?.first;
+    // Flexible + scroll: the sheet may be taller than the screen (keyboard, large fonts).
+    return Flexible(
+      child: SingleChildScrollView(
+        child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          const Expanded(child: Text('Setor ke tabungan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: AppColors.ink)),
+        ]),
+        const SizedBox(height: 4),
+        const InfoNote(
+          icon: Icons.savings_outlined,
+          bg: AppColors.inBg,
+          fg: AppColors.primaryDark,
+          child: Text('Saldo akun langsung berkurang dan masuk tabungan. Tidak dihitung sebagai pengeluaran.'),
+        ),
+        const SizedBox(height: 16),
+        if (_akun == null && _loadError == null)
+          const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
+        else if (_akun == null)
+          ErrorState(message: errorMessage(_loadError!), onRetry: _muatAkun)
+        else if (akun == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('Belum ada akun dengan saldo yang bisa disetor.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+          )
+        else ...[
+          ChipPilihan(
+            label: 'Dari akun',
+            options: [for (final a in _pilihan) (a.id, '${a.nama} · ${rupiah(a.saldo ?? 0)}')],
+            value: akun.id,
+            error: _errors['akunId']?.first,
+            onChanged: (id) {
+              if (id == akun.id) return;
+              setState(() {
+                _akunId = id;
+                _nominal.clear();
+              });
+            },
+          ),
+          const SizedBox(height: 16),
+          LabeledField(
+            label: 'Nominal',
+            child: NominalField(
+              controller: _nominal,
+              autofocus: true,
+              hint: 'Saldo saat ini ${rupiah(saldo)}',
+              errorText: _errors['nominal']?.first ?? (lebih ? 'Melebihi saldo ${akun.nama} (${rupiah(saldo)}).' : null),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlineBtn(
+              'Semua saldo',
+              onPressed: () => setState(() {
+                _nominal.text = thousands(saldo);
+                _nominal.selection = TextSelection.collapsed(offset: _nominal.text.length);
+              }),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LabeledField(
+            label: 'Tanggal',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: _pickTanggal,
+              child: Container(
+                height: 50,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: errTanggal != null ? AppColors.out : AppColors.borderStrong),
+                ),
+                child: Row(children: [
+                  Expanded(child: Text(tglPanjang(_tanggal), style: const TextStyle(fontSize: 15))),
+                  const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
+                ]),
+              ),
+            ),
+          ),
+          if (errTanggal != null)
+            Padding(padding: const EdgeInsets.only(top: 6, left: 4), child: Text(errTanggal, style: const TextStyle(fontSize: 12, color: AppColors.out))),
+          const SizedBox(height: 16),
+          LabeledField(
+            label: 'Keterangan (opsional)',
+            child: TextField(
+              controller: _ket,
+              maxLength: 200,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: 'Mis. dana darurat', counterText: '', errorText: _errors['keterangan']?.first),
+            ),
+          ),
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          InfoNote(icon: Icons.error_outline_rounded, bg: AppColors.outBg, fg: AppColors.outText, child: Text(_error!)),
+        ],
+        const SizedBox(height: 16),
+        BusyButton(label: 'Setor ke tabungan', busy: _busy, height: 52, onPressed: akun != null && bisaSetor(n, saldo) ? _submit : null),
+      ],
+        ),
       ),
     );
   }

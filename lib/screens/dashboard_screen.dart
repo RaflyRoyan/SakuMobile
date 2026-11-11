@@ -335,6 +335,11 @@ class _AccountGrid extends StatelessWidget {
                         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: a.saldoAkhir < 0 ? AppColors.out : AppColors.ink),
                       ),
                     ),
+                    if (a.ditabung > 0) ...[
+                      const SizedBox(height: 2),
+                      Text('Ditabung ${signed(-a.ditabung)}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                    ],
                   ],
                 ),
               ),

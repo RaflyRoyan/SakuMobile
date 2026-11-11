@@ -275,7 +275,7 @@ class FakeServer {
             'totalSaldoAkhir': 6389500,
             'perAkun': [
               for (final a in akunList)
-                {'akunId': a['id'], 'nama': a['nama'], 'jenis': a['jenis'], 'aktif': true, 'saldoAwal': 0, 'masuk': 0, 'keluar': 0, 'biayaAdmin': 0, 'transferMasuk': 0, 'transferKeluar': 0, 'saldoAkhir': a['saldo'], 'jumlahTransaksi': 0},
+                {'akunId': a['id'], 'nama': a['nama'], 'jenis': a['jenis'], 'aktif': true, 'saldoAwal': 0, 'masuk': 0, 'keluar': 0, 'biayaAdmin': 0, 'transferMasuk': 0, 'transferKeluar': 0, 'saldoAkhir': a['saldo'], 'jumlahTransaksi': 0, 'ditabung': a['id'] == 'AK-bca' ? 100000 : 0},
             ],
             ...ringkasanKategori,
           },
@@ -332,6 +332,9 @@ class FakeServer {
         });
       case ('GET', '/periode/PR-aktif/anggaran'):
         return json(anggaranJson);
+      case ('POST', '/tabungan/setor'):
+        final b = jsonDecode(req.body) as Map<String, dynamic>;
+        return json({'id': 'TB-new', 'saldoTabunganAkun': b['nominal'], 'transaksi': {...transaksiList.first, 'id': 'TR-setor', 'kodeSistem': 'SETOR_TABUNGAN', 'nominal': b['nominal']}}, 201);
       case ('GET', '/tabungan'):
         return json({
           'total': 5971500,
@@ -340,6 +343,7 @@ class FakeServer {
           ],
           'riwayat': [
             {'id': 'TB-1', 'tanggal': '2026-10-24', 'jenis': 'setor', 'periodeId': 'PR-old', 'periodeNama': 'Gajian Sep 2026', 'akunId': 'AK-bca', 'akunNama': 'BCA', 'nominal': 2997500, 'keterangan': 'Sisa Gajian Sep 2026', 'transaksiId': null, 'bisaHapus': false},
+            {'id': 'TB-2', 'tanggal': '2026-11-06', 'jenis': 'simpan', 'periodeId': 'PR-aktif', 'periodeNama': 'Gajian Okt 2026', 'akunId': 'AK-bca', 'akunNama': 'BCA', 'nominal': 100000, 'keterangan': 'Dana darurat', 'transaksiId': 'TR-st', 'bisaHapus': true},
           ],
         });
       case ('GET', '/berulang'):
