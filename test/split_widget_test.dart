@@ -27,6 +27,8 @@ class FakeMedia implements MediaServices {
   @override
   Future<void> bagikanGambar(Uint8List png, {required String namaFile, required String teks}) async =>
       shared.add((namaFile: namaFile, teks: teks, bytes: png.length));
+  @override
+  Future<void> bagikanTeks(String teks) async => shared.add((namaFile: '', teks: teks, bytes: 0));
 }
 
 void main() {

@@ -55,6 +55,7 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _Shortcuts(actions: [
                   (Icons.call_split_rounded, 'Split Bill', () => nav.pushNamed(Routes.split)),
+                  (Icons.luggage_outlined, 'Trip', () => nav.pushNamed(Routes.trip)),
                   (Icons.qr_code_2_rounded, 'Terima QRIS', () => nav.pushNamed(Routes.terimaQris)),
                   (Icons.donut_large_rounded, 'Statistik', () => nav.pushNamed(Routes.statistics)),
                   (Icons.event_repeat_rounded, 'Langganan', () => nav.pushNamed(Routes.subscriptions)),

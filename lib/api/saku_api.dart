@@ -106,6 +106,19 @@ class SakuApi {
   Future<SplitBill> setLunas(String id, String pesertaId, bool lunas, {String? tanggal}) async =>
       SplitBill.fromJson(await client.put<Json>('/split/$id/peserta/$pesertaId/lunas', {'lunas': lunas, 'tanggal': ?tanggal}));
 
+  // ── Trip & patungan. Mutasi nota/bayar membawa `peringatan[]` di [Trip.peringatan].
+  Future<List<TripRingkas>> trip() async => _list(await client.get<List>('/trip'), TripRingkas.fromJson);
+  Future<Trip> detailTrip(String id) async => Trip.fromJson(await client.get<Json>('/trip/$id'));
+  Future<Trip> buatTrip(TripInput input) async => Trip.fromJson(await client.post<Json>('/trip', input.toJson()));
+  Future<Trip> ubahTrip(String id, TripInput input) async => Trip.fromJson(await client.put<Json>('/trip/$id', input.toJson()));
+  Future<void> hapusTrip(String id) => client.delete<dynamic>('/trip/$id');
+  Future<Trip> tambahNota(String tripId, NotaInput input) async => Trip.fromJson(await client.post<Json>('/trip/$tripId/nota', input.toJson()));
+  Future<Trip> ubahNota(String tripId, String notaId, NotaInput input) async =>
+      Trip.fromJson(await client.put<Json>('/trip/$tripId/nota/$notaId', input.toJson()));
+  Future<Trip> hapusNota(String tripId, String notaId) async => Trip.fromJson(await client.delete<Json>('/trip/$tripId/nota/$notaId'));
+  Future<Trip> bayarTrip(String tripId, TripTransfer t) async => Trip.fromJson(await client.post<Json>('/trip/$tripId/bayar', t.toJson()));
+  Future<Trip> batalBayarTrip(String tripId, String bayarId) async => Trip.fromJson(await client.delete<Json>('/trip/$tripId/bayar/$bayarId'));
+
   // ── Pengaturan QRIS (null = belum diatur)
   Future<QrisTersimpan?> qris() async {
     final j = await client.get<Json?>('/pengaturan/qris');

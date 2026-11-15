@@ -871,6 +871,335 @@ class SplitInput {
       };
 }
 
+// ── Trip & patungan (banyak pembayar)
+
+class TripRingkas {
+  const TripRingkas({
+    required this.id,
+    required this.nama,
+    required this.tanggal,
+    required this.total,
+    required this.jumlahPeserta,
+    required this.jumlahNota,
+    required this.belumLunas,
+  });
+
+  factory TripRingkas.fromJson(Json j) => TripRingkas(
+        id: _str(j['id']),
+        nama: _str(j['nama']),
+        tanggal: _str(j['tanggal']),
+        total: _int(j['total']),
+        jumlahPeserta: _int(j['jumlahPeserta']),
+        jumlahNota: _int(j['jumlahNota']),
+        belumLunas: BelumLunas.fromJson(j['belumLunas']),
+      );
+
+  final String id;
+  final String nama;
+  final String tanggal;
+  final int total;
+  final int jumlahPeserta;
+  final int jumlahNota;
+
+  /// Transfer yang masih perlu dilakukan.
+  final BelumLunas belumLunas;
+}
+
+class TripPeserta {
+  const TripPeserta({
+    required this.id,
+    required this.nama,
+    required this.saya,
+    required this.dibayar,
+    required this.bagian,
+    required this.dikirim,
+    required this.diterima,
+    required this.sisa,
+  });
+
+  factory TripPeserta.fromJson(Json j) => TripPeserta(
+        id: _str(j['id']),
+        nama: _str(j['nama']),
+        saya: j['saya'] == true,
+        dibayar: _int(j['dibayar']),
+        bagian: _int(j['bagian']),
+        dikirim: _int(j['dikirim']),
+        diterima: _int(j['diterima']),
+        sisa: _int(j['sisa']),
+      );
+
+  final String id;
+  final String nama;
+  final bool saya;
+
+  /// Total nota yang dia bayar duluan.
+  final int dibayar;
+
+  /// Total bagiannya dari semua nota.
+  final int bagian;
+  final int dikirim;
+  final int diterima;
+
+  /// + = masih harus menerima, − = masih harus transfer, 0 = impas.
+  final int sisa;
+
+  /// Sudah dipakai di nota atau pelunasan: server menolak menghapusnya (422).
+  bool get terpakai => dibayar != 0 || bagian != 0 || dikirim != 0 || diterima != 0;
+}
+
+class TripItem {
+  const TripItem({required this.id, required this.nama, required this.qty, required this.harga, required this.peserta});
+
+  factory TripItem.fromJson(Json j) => TripItem(
+        id: _str(j['id']),
+        nama: _str(j['nama']),
+        qty: _int(j['qty']),
+        harga: _int(j['harga']),
+        peserta: (j['peserta'] as List?)?.map((e) => '$e').toList() ?? const [],
+      );
+
+  final String id;
+  final String nama;
+  final int qty;
+
+  /// Harga total baris.
+  final int harga;
+
+  /// ID peserta trip pemakai item.
+  final List<String> peserta;
+}
+
+class TripNota {
+  const TripNota({
+    required this.id,
+    required this.nama,
+    required this.tanggal,
+    required this.pembayarId,
+    this.akunId,
+    this.akunNama,
+    this.kategoriId,
+    this.kategoriNama,
+    required this.subtotal,
+    required this.pajak,
+    required this.servis,
+    required this.diskon,
+    required this.total,
+    this.transaksiId,
+    required this.items,
+    required this.bagian,
+  });
+
+  factory TripNota.fromJson(Json j) {
+    final b = j['bagian'];
+    return TripNota(
+      id: _str(j['id']),
+      nama: _str(j['nama']),
+      tanggal: _str(j['tanggal']),
+      pembayarId: _str(j['pembayarId']),
+      akunId: _strOrNull(j['akunId']),
+      akunNama: _strOrNull(j['akunNama']),
+      kategoriId: _strOrNull(j['kategoriId']),
+      kategoriNama: _strOrNull(j['kategoriNama']),
+      subtotal: _int(j['subtotal']),
+      pajak: _int(j['pajak']),
+      servis: _int(j['servis']),
+      diskon: _int(j['diskon']),
+      total: _int(j['total']),
+      transaksiId: _strOrNull(j['transaksiId']),
+      items: _list(j['items'], TripItem.fromJson),
+      bagian: b is Map ? {for (final e in b.entries) '${e.key}': _int(e.value)} : const {},
+    );
+  }
+
+  final String id;
+  final String nama;
+  final String tanggal;
+  final String pembayarId;
+
+  /// Hanya terisi kalau dibayar peserta "saya".
+  final String? akunId;
+  final String? akunNama;
+  final String? kategoriId;
+  final String? kategoriNama;
+  final int subtotal;
+  final int pajak;
+  final int servis;
+  final int diskon;
+  final int total;
+  final String? transaksiId;
+  final List<TripItem> items;
+
+  /// ID peserta → bagian di nota ini (yang 0 tidak dikirim server).
+  final Map<String, int> bagian;
+}
+
+/// Saran transfer (`saran[]`) atau isi `POST /trip/{id}/bayar`.
+class TripTransfer {
+  const TripTransfer({required this.dariId, required this.keId, required this.nominal, this.tanggal});
+
+  factory TripTransfer.fromJson(Json j) => TripTransfer(dariId: _str(j['dariId']), keId: _str(j['keId']), nominal: _int(j['nominal']));
+
+  final String dariId;
+  final String keId;
+  final int nominal;
+
+  /// `yyyy-MM-dd`; null = hari ini (server).
+  final String? tanggal;
+
+  Json toJson() => {'dariId': dariId, 'keId': keId, 'nominal': nominal, 'tanggal': ?tanggal};
+}
+
+/// Pelunasan yang sudah dicatat.
+class TripBayar {
+  const TripBayar({required this.id, required this.dariId, required this.keId, required this.nominal, required this.tanggal, this.transaksiId});
+
+  factory TripBayar.fromJson(Json j) => TripBayar(
+        id: _str(j['id']),
+        dariId: _str(j['dariId']),
+        keId: _str(j['keId']),
+        nominal: _int(j['nominal']),
+        tanggal: _str(j['tanggal']),
+        transaksiId: _strOrNull(j['transaksiId']),
+      );
+
+  final String id;
+  final String dariId;
+  final String keId;
+  final int nominal;
+  final String tanggal;
+  final String? transaksiId;
+}
+
+class Trip {
+  const Trip({
+    required this.id,
+    required this.nama,
+    required this.tanggal,
+    required this.akunId,
+    required this.akunNama,
+    required this.kategoriId,
+    required this.kategoriNama,
+    required this.total,
+    required this.peserta,
+    required this.nota,
+    required this.bayar,
+    required this.saran,
+    required this.belumLunas,
+    this.peringatan = const [],
+  });
+
+  factory Trip.fromJson(Json j) => Trip(
+        id: _str(j['id']),
+        nama: _str(j['nama']),
+        tanggal: _str(j['tanggal']),
+        akunId: _str(j['akunId']),
+        akunNama: _str(j['akunNama']),
+        kategoriId: _str(j['kategoriId']),
+        kategoriNama: _str(j['kategoriNama']),
+        total: _int(j['total']),
+        peserta: _list(j['peserta'], TripPeserta.fromJson),
+        nota: _list(j['nota'], TripNota.fromJson),
+        bayar: _list(j['bayar'], TripBayar.fromJson),
+        saran: _list(j['saran'], TripTransfer.fromJson),
+        belumLunas: BelumLunas.fromJson(j['belumLunas']),
+        peringatan: (j['peringatan'] as List?)?.map((e) => '$e').toList() ?? const [],
+      );
+
+  final String id;
+  final String nama;
+  final String tanggal;
+
+  /// Akun untuk terima & kirim pelunasan.
+  final String akunId;
+  final String akunNama;
+
+  /// Kategori pengeluaran saat "saya" mentransfer bagian ke teman.
+  final String kategoriId;
+  final String kategoriNama;
+
+  /// Σ total semua nota.
+  final int total;
+  final List<TripPeserta> peserta;
+  final List<TripNota> nota;
+  final List<TripBayar> bayar;
+
+  /// Transfer yang masih perlu dilakukan.
+  final List<TripTransfer> saran;
+  final BelumLunas belumLunas;
+
+  /// Peringatan non-blocking setelah mutasi nota / pelunasan.
+  final List<String> peringatan;
+
+  TripPeserta? get saya => peserta.where((p) => p.saya).firstOrNull;
+
+  /// Nama peserta, atau "?" kalau tidak ditemukan.
+  String namaPeserta(String id) => peserta.where((p) => p.id == id).firstOrNull?.nama ?? '?';
+}
+
+class TripInput {
+  const TripInput({required this.nama, this.tanggal, required this.akunId, required this.kategoriId, required this.peserta});
+
+  final String nama;
+  final String? tanggal;
+  final String akunId;
+  final String kategoriId;
+
+  /// Kirim `id` untuk peserta lama supaya dicocokkan server.
+  final List<({String? id, String nama, bool saya})> peserta;
+
+  Json toJson() => {
+        'nama': nama,
+        'tanggal': ?tanggal,
+        'akunId': akunId,
+        'kategoriId': kategoriId,
+        'peserta': [
+          for (final p in peserta) {'id': ?p.id, 'nama': p.nama, 'saya': p.saya},
+        ],
+      };
+}
+
+class NotaInput {
+  const NotaInput({
+    required this.nama,
+    this.tanggal,
+    required this.pembayarId,
+    this.akunId,
+    this.kategoriId,
+    this.pajak = 0,
+    this.servis = 0,
+    this.diskon = 0,
+    required this.items,
+  });
+
+  final String nama;
+  final String? tanggal;
+  final String pembayarId;
+
+  /// Wajib hanya kalau pembayarnya peserta "saya"; null tidak dikirim.
+  final String? akunId;
+  final String? kategoriId;
+  final int pajak;
+  final int servis;
+  final int diskon;
+
+  /// `peserta` = ID peserta trip.
+  final List<({String nama, int qty, int harga, List<String> peserta})> items;
+
+  Json toJson() => {
+        'nama': nama,
+        'tanggal': ?tanggal,
+        'pembayarId': pembayarId,
+        'akunId': ?akunId,
+        'kategoriId': ?kategoriId,
+        'pajak': pajak,
+        'servis': servis,
+        'diskon': diskon,
+        'items': [
+          for (final it in items) {'nama': it.nama, 'qty': it.qty, 'harga': it.harga, 'peserta': it.peserta},
+        ],
+      };
+}
+
 /// Merchant QRIS saved for bills (`/pengaturan/qris`).
 class QrisTersimpan {
   const QrisTersimpan({required this.payload, required this.merchant, required this.kota});

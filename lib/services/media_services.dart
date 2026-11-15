@@ -19,6 +19,9 @@ abstract class MediaServices {
   Future<String?> bacaQr(String path);
 
   Future<void> bagikanGambar(Uint8List png, {required String namaFile, required String teks});
+
+  /// Share sheet with plain text (e.g. a trip summary for a WhatsApp group).
+  Future<void> bagikanTeks(String teks);
 }
 
 class NoopMediaServices implements MediaServices {
@@ -30,6 +33,8 @@ class NoopMediaServices implements MediaServices {
   Future<String?> bacaQr(String path) async => null;
   @override
   Future<void> bagikanGambar(Uint8List png, {required String namaFile, required String teks}) async {}
+  @override
+  Future<void> bagikanTeks(String teks) async {}
 }
 
 class PluginMediaServices implements MediaServices {
@@ -82,6 +87,11 @@ class PluginMediaServices implements MediaServices {
       fileNameOverrides: [namaFile],
       text: teks,
     ));
+  }
+
+  @override
+  Future<void> bagikanTeks(String teks) async {
+    await SharePlus.instance.share(ShareParams(text: teks));
   }
 }
 

@@ -15,6 +15,10 @@ import 'screens/splash_screen.dart';
 import 'screens/statistics_screen.dart';
 import 'screens/subscriptions_screen.dart';
 import 'screens/terima_qris_screen.dart';
+import 'screens/trip_detail_screen.dart';
+import 'screens/trip_form_screen.dart';
+import 'screens/trip_list_screen.dart';
+import 'screens/trip_nota_screen.dart';
 import 'screens/users_screen.dart';
 import 'services/app_services.dart';
 import 'services/platform_services.dart';
@@ -38,6 +42,11 @@ abstract final class Routes {
   static const splitBaru = '/split/baru';
   static const splitDetail = '/split/detail';
   static const splitUbah = '/split/ubah';
+  static const trip = '/trip';
+  static const tripBaru = '/trip/baru';
+  static const tripDetail = '/trip/detail';
+  static const tripUbah = '/trip/ubah';
+  static const tripNota = '/trip/nota';
   static const terimaQris = '/qris';
   static const qrisSettings = '/pengaturan/qris';
 }
@@ -132,6 +141,8 @@ class _SakuAppState extends State<SakuApp> {
           Routes.statistics: (_) => const StatisticsScreen(),
           Routes.split: (_) => const SplitListScreen(),
           Routes.splitBaru: (_) => const SplitFormScreen(),
+          Routes.trip: (_) => const TripListScreen(),
+          Routes.tripBaru: (_) => const TripFormScreen(),
           Routes.terimaQris: (_) => const TerimaQrisScreen(),
           Routes.qrisSettings: (_) => const QrisSettingsScreen(),
         },
@@ -145,6 +156,15 @@ class _SakuAppState extends State<SakuApp> {
           }
           if (settings.name == Routes.splitUbah) {
             return MaterialPageRoute(builder: (_) => SplitFormScreen(editId: settings.arguments as String), settings: settings);
+          }
+          if (settings.name == Routes.tripDetail) {
+            return MaterialPageRoute(builder: (_) => TripDetailScreen(id: settings.arguments as String), settings: settings);
+          }
+          if (settings.name == Routes.tripUbah) {
+            return MaterialPageRoute(builder: (_) => TripFormScreen(editId: settings.arguments as String), settings: settings);
+          }
+          if (settings.name == Routes.tripNota) {
+            return MaterialPageRoute(builder: (_) => TripNotaScreen(args: settings.arguments as TripNotaArgs), settings: settings);
           }
           return null;
         },

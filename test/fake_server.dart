@@ -172,6 +172,72 @@ Map<String, dynamic> splitJson({bool budiLunas = false}) => {
       'belumLunas': {'jumlah': budiLunas ? 1 : 2, 'nominal': budiLunas ? 3667 : 29334},
     };
 
+/// Trip from the manual acceptance scenario: Saya, Najib, Ria, Andi, Budi;
+/// nota Villa+Makan (Saya), Bensin (Najib), Tiket (Ria). [andiLunas] = after
+/// "Lunas" Andi → Saya 67.500. Numbers are what the real server returns.
+Map<String, dynamic> tripJson({bool andiLunas = false}) {
+  Map<String, dynamic> p(String id, String nama, int dibayar, int bagian, {bool saya = false, int dikirim = 0, int diterima = 0}) =>
+      {'id': id, 'nama': nama, 'saya': saya, 'dibayar': dibayar, 'bagian': bagian, 'dikirim': dikirim, 'diterima': diterima, 'sisa': dibayar - bagian + dikirim - diterima};
+  Map<String, dynamic> t(String dari, String ke, int nominal) => {'dariId': dari, 'keId': ke, 'nominal': nominal};
+  Map<String, dynamic> nota(String id, String nama, String pembayar, int total, List<Map<String, dynamic>> items, Map<String, int> bagian) => {
+        'id': id,
+        'nama': nama,
+        'tanggal': '2026-11-15',
+        'pembayarId': pembayar,
+        'akunId': pembayar == 'TE-1' ? 'AK-bca' : null,
+        'akunNama': pembayar == 'TE-1' ? 'BCA' : null,
+        'kategoriId': pembayar == 'TE-1' ? 'KT-kopi' : null,
+        'kategoriNama': pembayar == 'TE-1' ? 'Kopi' : null,
+        'subtotal': total,
+        'pajak': 0,
+        'servis': 0,
+        'diskon': 0,
+        'total': total,
+        'transaksiId': pembayar == 'TE-1' ? 'TR-$id' : null,
+        'items': items,
+        'bagian': bagian,
+      };
+  return {
+    'id': 'TP-1',
+    'nama': 'Liburan ke Malang',
+    'tanggal': '2026-11-15',
+    'akunId': 'AK-gp',
+    'akunNama': 'GoPay',
+    'kategoriId': 'KT-kopi',
+    'kategoriNama': 'Kopi',
+    'total': 260000,
+    'peserta': [
+      p('TE-1', 'Saya', 150000, 40000, saya: true, diterima: andiLunas ? 67500 : 0),
+      p('TE-2', 'Najib', 40000, 52500),
+      p('TE-3', 'Ria', 70000, 67500),
+      p('TE-4', 'Andi', 0, 67500, dikirim: andiLunas ? 67500 : 0),
+      p('TE-5', 'Budi', 0, 32500),
+    ],
+    'nota': [
+      nota('TN-1', 'Villa & makan', 'TE-1', 150000, [
+        {'id': 'TI-1', 'nama': 'Villa', 'qty': 1, 'harga': 100000, 'peserta': ['TE-1', 'TE-2', 'TE-3', 'TE-4', 'TE-5']},
+        {'id': 'TI-2', 'nama': 'Makan', 'qty': 1, 'harga': 50000, 'peserta': ['TE-2', 'TE-3', 'TE-4', 'TE-5']},
+      ], {'TE-1': 20000, 'TE-2': 32500, 'TE-3': 32500, 'TE-4': 32500, 'TE-5': 32500}),
+      nota('TN-2', 'Bensin', 'TE-2', 40000, [
+        {'id': 'TI-3', 'nama': 'Bensin', 'qty': 1, 'harga': 40000, 'peserta': ['TE-1', 'TE-2']},
+      ], {'TE-1': 20000, 'TE-2': 20000}),
+      nota('TN-3', 'Tiket', 'TE-3', 70000, [
+        {'id': 'TI-4', 'nama': 'Tiket', 'qty': 2, 'harga': 70000, 'peserta': ['TE-3', 'TE-4']},
+      ], {'TE-3': 35000, 'TE-4': 35000}),
+    ],
+    'bayar': [
+      if (andiLunas) {'id': 'TY-1', 'dariId': 'TE-4', 'keId': 'TE-1', 'nominal': 67500, 'tanggal': '2026-11-15', 'transaksiId': 'TR-patungan'},
+    ],
+    'saran': [
+      if (!andiLunas) t('TE-4', 'TE-1', 67500),
+      t('TE-5', 'TE-1', 32500),
+      t('TE-2', 'TE-1', 10000),
+      t('TE-2', 'TE-3', 2500),
+    ],
+    'belumLunas': andiLunas ? {'jumlah': 3, 'nominal': 45000} : {'jumlah': 4, 'nominal': 112500},
+  };
+}
+
 /// Routes requests like the real API. Records every request for assertions.
 class FakeServer {
   FakeServer() {
@@ -184,6 +250,12 @@ class FakeServer {
   /// Saved merchant QRIS payload (`/pengaturan/qris`); null = belum diatur.
   String? qrisPayload;
   bool budiLunas = false;
+
+  /// Trip TP-1 state: Andi already paid Saya.
+  bool andiLunas = false;
+
+  /// When set, `POST /trip/TP-1/bayar` waits for it (to test busy buttons).
+  Future<void>? tahanBayar;
 
   /// `/tagihan-qris`, newest first.
   final tagihanQris = <Map<String, dynamic>>[
@@ -231,7 +303,39 @@ class FakeServer {
       }
     }
 
+    if (path.startsWith('/trip/TP-1/')) {
+      final seg = path.split('/'); // ['', 'trip', 'TP-1', 'nota'|'bayar', id?]
+      if (seg[3] == 'bayar' && m == 'POST') {
+        if (tahanBayar != null) await tahanBayar;
+        final b = jsonDecode(req.body) as Map;
+        final cocok = (tripJson(andiLunas: andiLunas)['saran'] as List).any((s) => s['dariId'] == b['dariId'] && s['keId'] == b['keId'] && s['nominal'] == b['nominal']);
+        if (!cocok) return json({'title': 'Nominal melebihi sisa utang pengirim.', 'status': 422}, 422);
+        if (b['dariId'] == 'TE-4') andiLunas = true;
+        return json({...tripJson(andiLunas: andiLunas), 'peringatan': <String>[]}, 201);
+      }
+      if (seg[3] == 'bayar' && m == 'DELETE') {
+        andiLunas = false;
+        return json(tripJson());
+      }
+      if (seg[3] == 'nota') {
+        return json({...tripJson(andiLunas: andiLunas), 'peringatan': <String>[]}, m == 'POST' ? 201 : 200);
+      }
+    }
+
     switch ((m, path)) {
+      case ('GET', '/trip'):
+        return json([
+          {'id': 'TP-1', 'nama': 'Liburan ke Malang', 'tanggal': '2026-11-15', 'total': 260000, 'jumlahPeserta': 5, 'jumlahNota': 3, 'belumLunas': tripJson(andiLunas: andiLunas)['belumLunas']},
+          {'id': 'TP-0', 'nama': 'Kemah', 'tanggal': '2026-10-01', 'total': 90000, 'jumlahPeserta': 3, 'jumlahNota': 1, 'belumLunas': {'jumlah': 0, 'nominal': 0}},
+        ]);
+      case ('GET', '/trip/TP-1'):
+        return json(tripJson(andiLunas: andiLunas));
+      case ('POST', '/trip'):
+        return json({...tripJson(), 'nota': <Object>[], 'saran': <Object>[], 'total': 0}, 201);
+      case ('PUT', '/trip/TP-1'):
+        return json(tripJson(andiLunas: andiLunas));
+      case ('DELETE', '/trip/TP-1'):
+        return http.Response('', 204);
       case ('GET', '/tagihan-qris'):
         return json(tagihanQris);
       case ('POST', '/tagihan-qris'):

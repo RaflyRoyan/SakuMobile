@@ -104,6 +104,7 @@ class SettingsScreen extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         child: DividedColumn(children: [
                           _MenuItem(icon: Icons.call_split_rounded, label: 'Split Bill', onTap: () => nav.pushNamed(Routes.split)),
+                          _MenuItem(icon: Icons.luggage_outlined, label: 'Trip & Patungan', onTap: () => nav.pushNamed(Routes.trip)),
                           _MenuItem(icon: Icons.qr_code_2_rounded, label: 'Terima QRIS', onTap: () => nav.pushNamed(Routes.terimaQris)),
                           _MenuItem(icon: Icons.storefront_outlined, label: 'QRIS untuk tagihan', onTap: () => nav.pushNamed(Routes.qrisSettings)),
                         ]),

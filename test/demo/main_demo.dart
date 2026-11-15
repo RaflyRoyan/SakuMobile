@@ -72,6 +72,9 @@ class _DemoMedia implements MediaServices {
     await Future<void>.delayed(const Duration(seconds: 3));
     _director.sharedCard.value = null;
   }
+
+  @override
+  Future<void> bagikanTeks(String teks) async {}
 }
 
 // ---------------------------------------------------------------------------

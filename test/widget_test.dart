@@ -11,6 +11,7 @@ import 'package:saku_mobile/services/platform_services.dart';
 import 'package:saku_mobile/screens/savings_screen.dart';
 import 'package:saku_mobile/screens/settings_screen.dart';
 import 'package:saku_mobile/screens/transactions_screen.dart';
+import 'package:saku_mobile/screens/trip_nota_screen.dart';
 import 'package:saku_mobile/widgets/common.dart';
 import 'package:saku_mobile/widgets/label_widgets.dart';
 import 'package:saku_mobile/widgets/saku_rows.dart';
@@ -254,6 +255,12 @@ void main() {
       (Routes.splitUbah, 'SP-1'),
       (Routes.terimaQris, null),
       (Routes.qrisSettings, null),
+      (Routes.trip, null),
+      (Routes.tripBaru, null),
+      (Routes.tripDetail, 'TP-1'),
+      (Routes.tripUbah, 'TP-1'),
+      (Routes.tripNota, const TripNotaArgs(tripId: 'TP-1')),
+      (Routes.tripNota, const TripNotaArgs(tripId: 'TP-1', notaId: 'TN-1')),
     ]) {
       nav.pushNamed(route, arguments: args);
       await tester.pumpAndSettle();
