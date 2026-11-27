@@ -15,10 +15,10 @@ class LabelBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(color: AppColors.inBg, borderRadius: BorderRadius.circular(6)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.sell_outlined, size: 12, color: AppColors.primaryDark),
+        Icon(Icons.sell_outlined, size: 12, color: AppColors.primaryDark),
         const SizedBox(width: 4),
         Flexible(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryDark)),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryDark)),
         ),
       ]),
     );
@@ -34,9 +34,9 @@ class TabunganBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(6)),
-      child: const Row(mainAxisSize: MainAxisSize.min, children: [
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.savings_outlined, size: 12, color: AppColors.deep),
-        SizedBox(width: 4),
+        const SizedBox(width: 4),
         Text('Tabungan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.deep)),
       ]),
     );
@@ -57,18 +57,18 @@ class SaranLabelChips extends StatelessWidget {
       for (final s in saran)
         Material(
           color: AppColors.background,
-          shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+          shape: StadiumBorder(side: BorderSide(color: AppColors.border)),
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: () => onPilih(s.label),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.sell_outlined, size: 14, color: AppColors.primary),
+                Icon(Icons.sell_outlined, size: 14, color: AppColors.accent),
                 const SizedBox(width: 5),
-                Flexible(child: Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink))),
+                Flexible(child: Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink))),
                 const SizedBox(width: 5),
-                Text('${s.jumlah}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${s.jumlah}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
           ),

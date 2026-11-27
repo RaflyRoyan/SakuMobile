@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:saku_mobile/app.dart';
 import 'package:saku_mobile/services/app_prefs.dart';
+import 'package:saku_mobile/state/app_scope.dart';
+import 'package:saku_mobile/theme/app_colors.dart';
 import 'package:saku_mobile/services/app_services.dart';
 import 'package:saku_mobile/services/platform_services.dart';
 import 'package:saku_mobile/screens/savings_screen.dart';
@@ -45,8 +47,8 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  Future<void> login(WidgetTester tester, FakeServer server) async {
-    await tester.pumpWidget(SakuApp(api: server.api()));
+  Future<void> login(WidgetTester tester, FakeServer server, {AppServices? services}) async {
+    await tester.pumpWidget(SakuApp(api: server.api(), services: services));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'ryn');
     await tester.enterText(find.byType(TextField).at(1), 'rahasia123');
@@ -229,46 +231,49 @@ void main() {
     expect(find.text('Username atau password salah.'), findsOneWidget);
   });
 
-  testWidgets('Every screen builds without overflow', (tester) async {
-    phoneSize(tester);
-    final server = FakeServer();
-    await login(tester, server);
+  for (final tema in [TemaApp.terang, TemaApp.gelap]) {
+    testWidgets('Every screen builds without overflow (${tema.name})', (tester) async {
+      phoneSize(tester);
+      final server = FakeServer();
+      await login(tester, server, services: AppServices.memori(prefs: MemoryPrefStore({'tema': tema.name})));
+      expect(AppColors.isDark, tema == TemaApp.gelap);
 
-    for (final tab in ['Anggaran', 'Tabungan', 'Riwayat', 'Beranda']) {
-      await tester.tap(find.text(tab).last);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: tab);
-    }
+      for (final tab in ['Anggaran', 'Tabungan', 'Riwayat', 'Beranda']) {
+        await tester.tap(find.text(tab).last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: tab);
+      }
 
-    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-    for (final (route, args) in [
-      (Routes.addTransaction, null),
-      (Routes.editTransaction, 'TR-1'),
-      (Routes.subscriptions, null),
-      (Routes.closePeriod, null),
-      (Routes.settings, null),
-      (Routes.users, null),
-      (Routes.statistics, null),
-      (Routes.split, null),
-      (Routes.splitBaru, null),
-      (Routes.splitDetail, 'SP-1'),
-      (Routes.splitUbah, 'SP-1'),
-      (Routes.terimaQris, null),
-      (Routes.qrisSettings, null),
-      (Routes.trip, null),
-      (Routes.tripBaru, null),
-      (Routes.tripDetail, 'TP-1'),
-      (Routes.tripUbah, 'TP-1'),
-      (Routes.tripNota, const TripNotaArgs(tripId: 'TP-1')),
-      (Routes.tripNota, const TripNotaArgs(tripId: 'TP-1', notaId: 'TN-1')),
-    ]) {
-      nav.pushNamed(route, arguments: args);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: route);
-      nav.pop();
-      await tester.pumpAndSettle();
-    }
-  });
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      for (final (route, args) in [
+        (Routes.addTransaction, null),
+        (Routes.editTransaction, 'TR-1'),
+        (Routes.subscriptions, null),
+        (Routes.closePeriod, null),
+        (Routes.settings, null),
+        (Routes.users, null),
+        (Routes.statistics, null),
+        (Routes.split, null),
+        (Routes.splitBaru, null),
+        (Routes.splitDetail, 'SP-1'),
+        (Routes.splitUbah, 'SP-1'),
+        (Routes.terimaQris, null),
+        (Routes.qrisSettings, null),
+        (Routes.trip, null),
+        (Routes.tripBaru, null),
+        (Routes.tripDetail, 'TP-1'),
+        (Routes.tripUbah, 'TP-1'),
+        (Routes.tripNota, const TripNotaArgs(tripId: 'TP-1')),
+        (Routes.tripNota, const TripNotaArgs(tripId: 'TP-1', notaId: 'TN-1')),
+      ]) {
+        nav.pushNamed(route, arguments: args);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: route);
+        nav.pop();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 
   testWidgets('Statistik shows spending per kelompok and switches to income', (tester) async {
     phoneSize(tester);
@@ -345,5 +350,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.dipanggil, 1);
     expect(prefs.getBool('kunci_aktif'), isTrue);
+  });
+
+  testWidgets('Switching the theme repaints already-built screens', (tester) async {
+    phoneSize(tester);
+    final server = FakeServer();
+    final services = AppServices.memori(prefs: MemoryPrefStore({'tema': 'terang'}));
+    await login(tester, server, services: services);
+    Color bg() => tester.widget<Material>(find.descendant(of: find.byType(Scaffold).first, matching: find.byType(Material)).first).color!;
+    expect(AppColors.isDark, isFalse);
+    final before = bg();
+
+    final session = AppScope.read(tester.element(find.byType(Scaffold).first));
+    await session.setTema(TemaApp.gelap);
+    await tester.pumpAndSettle();
+    expect(AppColors.isDark, isTrue);
+    expect(bg(), isNot(before));
+    expect(services.prefs.tema, TemaApp.gelap);
+    expect(tester.takeException(), isNull);
   });
 }

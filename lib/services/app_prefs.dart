@@ -76,4 +76,21 @@ class AppPrefs {
   /// Last income kategori used when creating a QRIS bill (Terima QRIS).
   String? get kategoriQrisTerakhir => _store.getString('qris_kategori');
   Future<void> setKategoriQrisTerakhir(String? v) => _store.setString('qris_kategori', v);
+
+  /// Light / dark / follow the OS.
+  TemaApp get tema => TemaApp.dari(_store.getString('tema'));
+  Future<void> setTema(TemaApp v) => _store.setString('tema', v.name);
+}
+
+/// Colour theme choice in Pengaturan.
+enum TemaApp {
+  sistem('Ikuti sistem'),
+  terang('Terang'),
+  gelap('Gelap');
+
+  const TemaApp(this.label);
+
+  final String label;
+
+  static TemaApp dari(String? s) => TemaApp.values.firstWhere((t) => t.name == s, orElse: () => TemaApp.sistem);
 }

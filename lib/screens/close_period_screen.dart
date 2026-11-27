@@ -53,7 +53,7 @@ class _ClosePeriodScreenState extends State<ClosePeriodScreen> {
                 future: _future,
                 builder: (context, s) {
                   if (s.hasError) return ErrorState(message: errorMessage(s.error!), onRetry: () => setState(() => _future = _load()));
-                  if (!s.hasData) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                  if (!s.hasData) return Center(child: CircularProgressIndicator(color: AppColors.primary));
                   return _CloseForm(data: s.data!);
                 },
               ),
@@ -148,7 +148,7 @@ class _CloseFormState extends State<_CloseForm> {
             p == null
                 ? 'Periode baru dimulai ${tglPanjang(_mulai)} dengan saldo awal ${rupiah(saldoAwal.fold(0, (s, x) => s + x.saldo))}.'
                 : 'Periode lama selesai ${tglPanjang(_mulai.subtract(const Duration(days: 1)))}. Sisa yang tidak diteruskan masuk tabungan.',
-            style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5),
+            style: TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5),
           ),
           const SizedBox(height: 18),
           Row(children: [
@@ -210,10 +210,10 @@ class _CloseFormState extends State<_CloseForm> {
                       ? const TextSpan(text: 'Belum ada periode. Isi saldo awal tiap akun (gaji masuk di sini), lalu mulai mencatat.')
                       : TextSpan(children: [
                           const TextSpan(text: 'Periode '),
-                          TextSpan(text: p.periode.nama, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                          TextSpan(text: p.periode.nama, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
                           const TextSpan(text: ' akan ditutup. Sisa saldo tiap akun masuk ke tabungan, kecuali yang kamu teruskan.'),
                         ]),
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted, height: 1.55),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.55),
                 ),
                 const SizedBox(height: 22),
                 const _Step(1, 'Periode baru'),
@@ -223,7 +223,7 @@ class _CloseFormState extends State<_CloseForm> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                       child: Row(children: [
-                        const SizedBox(width: 96, child: Text('Nama', style: TextStyle(fontSize: 13, color: AppColors.muted))),
+                        SizedBox(width: 96, child: Text('Nama', style: TextStyle(fontSize: 13, color: AppColors.muted))),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
@@ -244,7 +244,7 @@ class _CloseFormState extends State<_CloseForm> {
                     SelectRow(
                       label: 'Tanggal mulai',
                       value: tglPanjang(_mulai),
-                      trailing: const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
+                      trailing: Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
                       onTap: () async {
                         final d = await pickDate(context, _mulai, first: minMulai);
                         if (d != null) setState(() => _mulai = d);
@@ -269,17 +269,17 @@ class _CloseFormState extends State<_CloseForm> {
                             ]),
                             const SizedBox(height: 8),
                             Row(children: [
-                              const Expanded(child: Text('Teruskan ke periode baru', style: TextStyle(fontSize: 13, color: AppColors.muted))),
+                              Expanded(child: Text('Teruskan ke periode baru', style: TextStyle(fontSize: 13, color: AppColors.muted))),
                               SizedBox(
                                 width: 128,
                                 child: s.nominal > 0
                                     ? NominalField(controller: _teruskan[s.akunId]!, dense: true, onChanged: (_) => _onTeruskan(s.akunId))
-                                    : const Text('—', textAlign: TextAlign.right, style: TextStyle(color: AppColors.muted)),
+                                    : Text('—', textAlign: TextAlign.right, style: TextStyle(color: AppColors.muted)),
                               ),
                             ]),
                             const SizedBox(height: 8),
                             Row(children: [
-                              const Expanded(child: Text('Masuk tabungan', style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                              Expanded(child: Text('Masuk tabungan', style: TextStyle(fontSize: 12, color: AppColors.muted))),
                               Text(
                                 rupiah(s.nominal - _n(_teruskan[s.akunId])),
                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.nominal - _n(_teruskan[s.akunId]) < 0 ? AppColors.out : AppColors.primary),
@@ -303,7 +303,7 @@ class _CloseFormState extends State<_CloseForm> {
                           Expanded(
                             child: Text.rich(TextSpan(children: [
                               TextSpan(text: a.nama, style: const TextStyle(fontSize: 14)),
-                              if (_n(_teruskan[a.id]) > 0) const TextSpan(text: ' · diteruskan', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                              if (_n(_teruskan[a.id]) > 0) TextSpan(text: ' · diteruskan', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                             ])),
                           ),
                           SizedBox(
@@ -324,10 +324,10 @@ class _CloseFormState extends State<_CloseForm> {
                   SakuCard(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(children: [
-                      const Expanded(
+                      Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Salin anggaran', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                          SizedBox(height: 2),
+                          const Text('Salin anggaran', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
                           Text('Pakai batas anggaran periode ini lagi', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
@@ -382,7 +382,7 @@ class _Step extends StatelessWidget {
           width: 24,
           height: 24,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
           child: Text('$n', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
         ),
         const SizedBox(width: 10),
@@ -403,7 +403,7 @@ class _Total extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
       child: Row(children: [
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted))),
+        Expanded(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted))),
         Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
       ]),
     );

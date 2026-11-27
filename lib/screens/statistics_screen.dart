@@ -160,17 +160,17 @@ class _PeriodeButton extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(children: [
-        const Icon(Icons.event_note_rounded, size: 20, color: AppColors.primary),
+        Icon(Icons.event_note_rounded, size: 20, color: AppColors.accent),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(periode.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            Text(rentang, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(rentang, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
-        if (periode.aktif) const Pill('Aktif', bg: AppColors.inBg, fg: AppColors.primary),
+        if (periode.aktif) Pill('Aktif', bg: AppColors.inBg, fg: AppColors.primary),
         const SizedBox(width: 6),
-        const Icon(Icons.expand_more_rounded, color: AppColors.muted),
+        Icon(Icons.expand_more_rounded, color: AppColors.muted),
       ]),
     );
   }
@@ -199,9 +199,9 @@ class _KategoriCardState extends State<_KategoriCard> {
       return SakuCard(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
         child: Column(children: [
-          const Icon(Icons.donut_large_rounded, size: 32, color: AppColors.dashed),
+          Icon(Icons.donut_large_rounded, size: 32, color: AppColors.dashed),
           const SizedBox(height: 10),
-          Text(widget.keluar ? 'Belum ada pengeluaran di periode ini.' : 'Belum ada pemasukan di periode ini.', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+          Text(widget.keluar ? 'Belum ada pengeluaran di periode ini.' : 'Belum ada pemasukan di periode ini.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
         ]),
       );
     }
@@ -235,7 +235,7 @@ class _KategoriCardState extends State<_KategoriCard> {
                     child: Padding(
                       padding: const EdgeInsets.all(30),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(widget.keluar ? 'Pengeluaran' : 'Pemasukan', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(widget.keluar ? 'Pengeluaran' : 'Pemasukan', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         const SizedBox(height: 2),
                         FittedBox(child: Text(rupiah(widget.total), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                       ]),
@@ -247,7 +247,7 @@ class _KategoriCardState extends State<_KategoriCard> {
           ),
           const SizedBox(height: 16),
           for (final (i, it) in items.indexed) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: AppColors.divider),
+            if (i > 0) Divider(height: 1, thickness: 1, color: AppColors.divider),
             _LegendRow(
               warna: i < utama.length ? warna(i) : AppColors.chartRest,
               nama: it.nama,
@@ -266,9 +266,9 @@ class _KategoriCardState extends State<_KategoriCard> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 5),
                       child: Row(children: [
-                        Expanded(child: Text(s.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.inkSoft))),
+                        Expanded(child: Text(s.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.inkSoft))),
                         const SizedBox(width: 8),
-                        Text(persen(s.total), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(persen(s.total), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         const SizedBox(width: 10),
                         Text(thousands(s.total), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                       ]),
@@ -316,13 +316,13 @@ class _LegendRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              Text('$jumlah transaksi', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('$jumlah transaksi', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(rupiah(nominal), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            Text(persen, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(persen, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
           SizedBox(
             width: 24,
@@ -398,7 +398,7 @@ class _HarianCardState extends State<_HarianCard> {
         children: [
           Text(widget.keluar ? 'Pengeluaran per hari' : 'Pemasukan per hari', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
-          Text('Rata-rata ${rupiah(rata)} / hari · $n hari', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('Rata-rata ${rupiah(rata)} / hari · $n hari', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -409,7 +409,7 @@ class _HarianCardState extends State<_HarianCard> {
                   sel == null ? 'Belum ada transaksi' : '${tglPanjang(widget.harian[sel].tanggal)}${_pilih == null ? ' · tertinggi' : ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ),
               const SizedBox(width: 8),
@@ -443,11 +443,11 @@ class _HarianCardState extends State<_HarianCard> {
           const SizedBox(height: 6),
           if (n > 0)
             Row(children: [
-              Text(_tgl(widget.harian.first.tanggal), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(_tgl(widget.harian.first.tanggal), style: TextStyle(fontSize: 11, color: AppColors.muted)),
               const Spacer(),
-              if (n > 2) Text(_tgl(widget.harian[n ~/ 2].tanggal), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              if (n > 2) Text(_tgl(widget.harian[n ~/ 2].tanggal), style: TextStyle(fontSize: 11, color: AppColors.muted)),
               const Spacer(),
-              if (n > 1) Text(_tgl(widget.harian.last.tanggal), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              if (n > 1) Text(_tgl(widget.harian.last.tanggal), style: TextStyle(fontSize: 11, color: AppColors.muted)),
             ]),
         ],
       ),

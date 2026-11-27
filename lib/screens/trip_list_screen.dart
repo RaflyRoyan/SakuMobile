@@ -79,7 +79,7 @@ class _TripCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
       child: Row(
         children: [
-          const IconTile(icon: Icons.luggage_outlined, bg: AppColors.inBg, fg: AppColors.primary),
+          IconTile(icon: Icons.luggage_outlined, bg: AppColors.inBg, fg: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -99,7 +99,7 @@ class _TripCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       transfer > 0
                           ? Pill('$transfer transfer', bg: AppColors.warnBg, fg: AppColors.warnStrong)
-                          : const Pill('Impas', bg: AppColors.inBg, fg: AppColors.primary),
+                          : Pill('Impas', bg: AppColors.inBg, fg: AppColors.primary),
                     ],
                   ],
                 ),
@@ -108,13 +108,13 @@ class _TripCard extends StatelessWidget {
                   '${tglPendek(t.tanggal)} · ${t.jumlahPeserta} orang · ${t.jumlahNota} nota · ${rupiah(t.total)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 2),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+          Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
         ],
       ),
     );

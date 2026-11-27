@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../app.dart';
@@ -62,6 +64,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: SafeArea(
         bottom: false,
         child: IndexedStack(
@@ -79,6 +82,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
+/// Floating glass bar: label under each icon, a blue pill behind the active
+/// icon and a round "tambah" button in the middle.
 class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.index, required this.onSelect});
 
@@ -89,7 +94,6 @@ class _BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget item(int i, IconData icon, IconData activeIcon, String label) {
       final on = index == i;
-      final color = on ? AppColors.primary : AppColors.muted;
       return Expanded(
         child: Semantics(
           selected: on,
@@ -98,64 +102,80 @@ class _BottomNav extends StatelessWidget {
           excludeSemantics: true,
           child: InkResponse(
             onTap: () => onSelect(i),
-            radius: 36,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(on ? activeIcon : icon, size: 22, color: color),
-                  const SizedBox(height: 4),
-                  Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-                ],
-              ),
+            radius: 34,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  width: 48,
+                  height: 30,
+                  decoration: BoxDecoration(color: on ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(15)),
+                  child: Icon(on ? activeIcon : icon, size: 21, color: on ? AppColors.onPrimary : AppColors.muted),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.visible,
+                  softWrap: false,
+                  style: TextStyle(fontSize: 11, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? AppColors.ink : AppColors.muted),
+                ),
+              ],
             ),
           ),
         ),
       );
     }
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 72,
-          child: Row(
-            children: [
-              item(HomeTab.beranda, Icons.home_outlined, Icons.home_rounded, 'Beranda'),
-              item(HomeTab.riwayat, Icons.format_list_bulleted_rounded, Icons.format_list_bulleted_rounded, 'Riwayat'),
-              Expanded(
-                child: Transform.translate(
-                  offset: const Offset(0, -14),
-                  child: Center(
-                    child: Tooltip(
-                      message: 'Tambah transaksi',
-                      child: Material(
-                        color: AppColors.primary,
-                        elevation: 6,
-                        shadowColor: AppColors.primary.withValues(alpha: 0.5),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
-                          onTap: () => Navigator.of(context).pushNamed(Routes.addTransaction),
-                          child: const SizedBox(
-                            width: 52,
-                            height: 52,
-                            child: Icon(Icons.add_rounded, size: 28, color: Colors.white),
+    final fabBg = AppColors.ink;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              height: 76,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                color: AppColors.navBar,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  item(HomeTab.beranda, Icons.home_outlined, Icons.home_rounded, 'Beranda'),
+                  item(HomeTab.riwayat, Icons.format_list_bulleted_rounded, Icons.format_list_bulleted_rounded, 'Riwayat'),
+                  Expanded(
+                    child: Center(
+                      child: Tooltip(
+                        message: 'Tambah transaksi',
+                        child: Material(
+                          color: fabBg,
+                          shape: const CircleBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => Navigator.of(context).pushNamed(Routes.addTransaction),
+                            child: SizedBox(
+                              width: 52,
+                              height: 52,
+                              child: Icon(Icons.add_rounded, size: 28, color: AppColors.background, semanticLabel: 'Tambah transaksi'),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  item(HomeTab.anggaran, Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, 'Anggaran'),
+                  item(HomeTab.tabungan, Icons.savings_outlined, Icons.savings_rounded, 'Tabungan'),
+                ],
               ),
-              item(HomeTab.anggaran, Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, 'Anggaran'),
-              item(HomeTab.tabungan, Icons.savings_outlined, Icons.savings_rounded, 'Tabungan'),
-            ],
+            ),
           ),
         ),
       ),

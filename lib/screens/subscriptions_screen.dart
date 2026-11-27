@@ -44,7 +44,7 @@ class SubscriptionsScreen extends StatelessWidget {
               trailing: IconButton(
                 tooltip: 'Tambah langganan',
                 onPressed: () => _openForm(context),
-                icon: const Icon(Icons.add_rounded, color: AppColors.primary, size: 26),
+                icon: Icon(Icons.add_rounded, color: AppColors.accent, size: 26),
               ),
             ),
             Expanded(
@@ -78,15 +78,15 @@ class SubscriptionsScreen extends StatelessWidget {
                             child: Row(children: [
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('Tagihan ${namaBulan(bulanIni).split(' ').first}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                                  Text('Tagihan ${namaBulan(bulanIni).split(' ').first}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
                                   const SizedBox(height: 2),
                                   Text(rupiah(total), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                                 ]),
                               ),
                               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                Text('$paid dibayar', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                                Text('$paid dibayar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.accent)),
                                 const SizedBox(height: 2),
-                                Text('$pending menunggu', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                                Text('$pending menunggu', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                               ]),
                             ]),
                           ),
@@ -163,7 +163,7 @@ class _SubscriptionCard extends StatelessWidget {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('${parseYmd(jatuhTempo)?.day ?? b.tglJatuhTempo}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1)),
                   const SizedBox(height: 3),
-                  Text(bulanSingkat(jatuhTempo), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.muted)),
+                  Text(bulanSingkat(jatuhTempo), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.muted)),
                 ]),
               ),
               const SizedBox(width: 12),
@@ -172,7 +172,7 @@ class _SubscriptionCard extends StatelessWidget {
                   Text(b.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text('${b.akunNama} · ${b.kategoriNama} · H-${b.ingatkanHMin}${b.selesai != null ? ' · s.d. ${namaBulan(b.selesai!)}' : ''}',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -342,7 +342,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
                 future: _future,
                 builder: (context, s) {
                   if (s.hasError) return ErrorState(message: errorMessage(s.error!), onRetry: () => Navigator.pop(context));
-                  if (!s.hasData) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                  if (!s.hasData) return Center(child: CircularProgressIndicator(color: AppColors.primary));
                   final (akun, kategori, kelompok) = s.data!;
                   final namaAkun = akun.where((a) => a.id == _akunId).firstOrNull?.nama ?? (_akunId == widget.existing?.akunId ? widget.existing?.akunNama : null);
                   final namaKat = kategori.where((k) => k.id == _kategoriId).firstOrNull?.nama ?? (_kategoriId == widget.existing?.kategoriId ? widget.existing?.kategoriNama : null);
@@ -446,7 +446,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
                           child: SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('Aktif', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                            subtitle: const Text('Nonaktifkan untuk berhenti diingatkan', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                            subtitle: Text('Nonaktifkan untuk berhenti diingatkan', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                             value: _aktif,
                             activeTrackColor: AppColors.primary,
                             onChanged: (v) => setState(() => _aktif = v),

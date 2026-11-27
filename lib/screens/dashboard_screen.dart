@@ -38,7 +38,7 @@ class DashboardScreen extends StatelessWidget {
           style: const TextStyle(fontFeatures: AppTheme.tabular),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               _Header(adaPengingat: d.pengingat.isNotEmpty, onBell: () => nav.pushNamed(Routes.subscriptions), onAvatar: () => nav.pushNamed(Routes.settings)),
               const SizedBox(height: 20),
@@ -114,7 +114,7 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 24),
               SectionHeader('Transaksi terakhir', action: 'Lihat semua', onAction: () => onSelectTab(HomeTab.riwayat)),
               if (d.transaksiTerakhir.isEmpty)
-                const SakuCard(child: Text('Belum ada transaksi.', style: TextStyle(color: AppColors.muted)))
+                SakuCard(child: Text('Belum ada transaksi.', style: TextStyle(color: AppColors.muted)))
               else
                 SakuCard(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -144,7 +144,7 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(salam(), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              Text(salam(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 2),
               Text(user?.nama ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             ],
@@ -154,7 +154,7 @@ class _Header extends StatelessWidget {
           message: adaPengingat ? 'Pengingat langganan, ada yang baru' : 'Langganan',
           child: Material(
             color: AppColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
             child: InkWell(
               onTap: onBell,
               borderRadius: BorderRadius.circular(14),
@@ -164,7 +164,7 @@ class _Header extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const Icon(Icons.notifications_none_rounded, size: 22, color: AppColors.ink),
+                    Icon(Icons.notifications_none_rounded, size: 22, color: AppColors.ink),
                     if (adaPengingat)
                       Positioned(
                         top: 9,
@@ -221,7 +221,7 @@ class _BalanceHero extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(label, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 11, color: AppColors.mintText)),
+                  child: Text(label, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 11, color: AppColors.mintText)),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(
@@ -258,7 +258,7 @@ class _BalanceHero extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Total saldo semua akun', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
+          Text('Total saldo semua akun', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -277,7 +277,7 @@ class _BalanceHero extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text('Terpakai $persen% dari dana periode ini', style: const TextStyle(fontSize: 12, color: AppColors.mintText)),
+            Text('Terpakai $persen% dari dana periode ini', style: TextStyle(fontSize: 12, color: AppColors.mintText)),
           ],
           const SizedBox(height: 16),
           Row(
@@ -304,7 +304,7 @@ class _AccountGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (akun.isEmpty) {
-      return const SakuCard(child: Text('Belum ada akun. Pilih akun di Pengaturan.', style: TextStyle(color: AppColors.muted)));
+      return SakuCard(child: Text('Belum ada akun. Pilih akun di Pengaturan.', style: TextStyle(color: AppColors.muted)));
     }
     return LayoutBuilder(builder: (context, c) {
       final w = (c.maxWidth - 10) / 2;
@@ -323,10 +323,10 @@ class _AccountGrid extends StatelessWidget {
                     Row(children: [
                       AkunBadge(a.nama),
                       const SizedBox(width: 8),
-                      Text(jenisAkunLabel(a.jenis), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text(jenisAkunLabel(a.jenis), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                     const SizedBox(height: 12),
-                    Text(a.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
+                    Text(a.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -339,7 +339,7 @@ class _AccountGrid extends StatelessWidget {
                     if (a.ditabung > 0) ...[
                       const SizedBox(height: 2),
                       Text('Ditabung ${signed(-a.ditabung)}',
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent)),
                     ],
                   ],
                 ),
@@ -420,7 +420,7 @@ class _BudgetLine extends StatelessWidget {
         const SizedBox(height: 6),
         ProgressBar(value: limit == 0 ? 0 : k.terpakai / limit, color: k.status == null ? AppColors.primary : budgetColor(k.status!)),
         const SizedBox(height: 4),
-        Text('${rupiah(k.terpakai)} dari ${rupiah(limit)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text('${rupiah(k.terpakai)} dari ${rupiah(limit)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
       ],
     );
   }
@@ -440,9 +440,9 @@ class _TopSpending extends StatelessWidget {
     if (top.isEmpty || total <= 0) {
       return SakuCard(
         onTap: onTap,
-        child: const Row(children: [
+        child: Row(children: [
           IconTile(icon: Icons.insights_rounded, bg: AppColors.background, fg: AppColors.primary),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(child: Text('Belum ada pengeluaran di periode ini.', style: TextStyle(color: AppColors.muted))),
         ]),
       );
@@ -457,7 +457,7 @@ class _TopSpending extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(child: Text(k.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
             const SizedBox(width: 8),
-            Text('${(k.total * 100 / total).round()}%', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('${(k.total * 100 / total).round()}%', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(width: 10),
             Text(rupiah(k.total), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           ]),
@@ -498,7 +498,7 @@ class _Shortcuts extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
                   ]),
                 ),
               ),
@@ -528,18 +528,18 @@ class _SplitBelumCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(children: [
-            const IconTile(icon: Icons.receipt_long_rounded, bg: AppColors.surface, fg: AppColors.warnStrong),
+            IconTile(icon: Icons.receipt_long_rounded, bg: AppColors.surface, fg: AppColors.warnStrong),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Split bill', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warnStrong)),
+                Text('Split bill', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warnStrong)),
                 const SizedBox(height: 1),
                 Text('$orang orang belum bayar · ${rupiah(nominal)}',
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.warnText)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.warnText)),
               ]),
             ),
-            const Text('Tagih', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.warnStrong)),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.warnStrong),
+            Text('Tagih', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.warnStrong)),
+            Icon(Icons.chevron_right_rounded, color: AppColors.warnStrong),
           ]),
         ),
       ),
@@ -561,16 +561,16 @@ class _TagihanQrisCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Row(children: [
-        const IconTile(icon: Icons.qr_code_2_rounded, bg: AppColors.inBg, fg: AppColors.primary),
+        IconTile(icon: Icons.qr_code_2_rounded, bg: AppColors.inBg, fg: AppColors.primary),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Tagihan QRIS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            Text('Tagihan QRIS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
             const SizedBox(height: 1),
             Text('$jumlah belum dibayar · ${rupiah(nominal)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+        Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
       ]),
     );
   }
@@ -588,20 +588,20 @@ class _TabunganCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Row(children: [
-        const IconTile(icon: Icons.savings_outlined, bg: AppColors.inBg, fg: AppColors.primary),
+        IconTile(icon: Icons.savings_outlined, bg: AppColors.inBg, fg: AppColors.primary),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Total tabungan', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('Total tabungan', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 1),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(rupiah(total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
+              child: Text(rupiah(total), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.accent)),
             ),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+        Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
       ]),
     );
   }

@@ -73,7 +73,7 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Hapus split bill ini?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: Text('Transaksi pengeluaran ${rupiah(s.total)} dan semua pemasukan dari teman yang sudah bayar ikut terhapus.'),
         actions: [
@@ -107,8 +107,8 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
                       tooltip: 'Menu',
                       icon: const Icon(Icons.more_vert_rounded),
                       onSelected: (v) => v == 'ubah' ? _ubah(s) : _hapus(s),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'ubah', child: Text('Ubah')),
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'ubah', child: Text('Ubah')),
                         PopupMenuItem(value: 'hapus', child: Text('Hapus', style: TextStyle(color: AppColors.out))),
                       ],
                     ),
@@ -173,7 +173,7 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(7)),
-                    child: Text('${it.qty}×', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.inkSoft)),
+                    child: Text('${it.qty}×', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.inkSoft)),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -189,7 +189,7 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
                             it.peserta.length > 1
                                 ? '${it.peserta.map((id) => namaPeserta[id] ?? '?').join(', ')} · ${labelPecahan(it.peserta.length)} tiap orang'
                                 : it.peserta.map((id) => namaPeserta[id] ?? '?').join(', '),
-                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            style: TextStyle(fontSize: 12, color: AppColors.muted),
                           ),
                         ),
                       ]),
@@ -205,7 +205,7 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
               _Baris('Subtotal', s.subtotal),
               if (s.pajak > 0) _Baris('Pajak', s.pajak),
               if (s.servis > 0) _Baris('Servis', s.servis),
-              if (s.diskon > 0) _Baris('Diskon', -s.diskon, color: AppColors.primary),
+              if (s.diskon > 0) _Baris('Diskon', -s.diskon, color: AppColors.masuk),
               const SizedBox(height: 8),
               Row(children: [
                 const Expanded(child: Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
@@ -214,9 +214,9 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
             ]),
           ),
           const SizedBox(height: 10),
-          const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, size: 14, color: AppColors.muted)),
-            SizedBox(width: 6),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, size: 14, color: AppColors.muted)),
+            const SizedBox(width: 6),
             Expanded(
               child: Text('Pajak, servis & diskon dibagi sebanding dengan pesanan tiap orang.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
@@ -228,13 +228,13 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
 }
 
 /// Soft avatar colours, cycled per participant.
-({Color bg, Color fg}) _warnaAvatar(int i) => const [
-      (bg: AppColors.inBg, fg: AppColors.primary),
+({Color bg, Color fg}) _warnaAvatar(int i) => [
+      (bg: AppColors.inBg, fg: AppColors.masuk),
       (bg: AppColors.transferBg, fg: AppColors.transfer),
       (bg: AppColors.outBg, fg: AppColors.out),
       (bg: AppColors.warnBg, fg: AppColors.warnStrong),
-      (bg: Color(0xFFECE6F5), fg: Color(0xFF6B4FA0)),
-      (bg: Color(0xFFDDF2EF), fg: Color(0xFF1F7A70)),
+      (bg: AppColors.violetBg, fg: AppColors.violet),
+      (bg: AppColors.tealBg, fg: AppColors.teal),
     ][i % 6];
 
 /// Dark summary: total struk + how much has come back from friends.
@@ -257,7 +257,7 @@ class _Hero extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.mintText)),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.mintText)),
               const SizedBox(height: 4),
               Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
             ]),
@@ -286,9 +286,9 @@ class _Hero extends StatelessWidget {
           Row(children: [
             Expanded(
               child: Text(selesai ? 'Semua teman sudah bayar' : 'Terkumpul ${thousands(masuk)} dari ${thousands(tagihan)}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.mintText)),
+                  style: TextStyle(fontSize: 12, color: AppColors.mintText)),
             ),
-            if (selesai) const Icon(Icons.check_circle_rounded, size: 16, color: AppColors.mintBright),
+            if (selesai) Icon(Icons.check_circle_rounded, size: 16, color: AppColors.mintBright),
           ]),
           const SizedBox(height: 6),
           ClipRRect(
@@ -328,7 +328,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(children: [
         Icon(icon, size: 18, color: AppColors.muted),
         const SizedBox(width: 10),
-        Text(label, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(label, style: TextStyle(fontSize: 13, color: AppColors.muted)),
         const SizedBox(width: 12),
         Expanded(
           child: Text(value, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -355,19 +355,19 @@ class _Garis extends StatelessWidget {
 }
 
 class _Baris extends StatelessWidget {
-  const _Baris(this.label, this.nominal, {this.color = AppColors.muted});
+  const _Baris(this.label, this.nominal, {this.color});
 
   final String label;
   final int nominal;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(children: [
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.muted))),
-        Text(rupiah(nominal), style: TextStyle(fontSize: 13, color: color)),
+        Expanded(child: Text(label, style: TextStyle(fontSize: 13, color: AppColors.muted))),
+        Text(rupiah(nominal), style: TextStyle(fontSize: 13, color: color ?? AppColors.muted)),
       ]),
     );
   }
@@ -419,9 +419,9 @@ class _PesertaRow extends StatelessWidget {
               right: -2,
               bottom: -2,
               child: Container(
-                decoration: const BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
                 padding: const EdgeInsets.all(1),
-                child: const Icon(Icons.check_circle_rounded, size: 16, color: AppColors.primary),
+                child: Icon(Icons.check_circle_rounded, size: 16, color: AppColors.accent),
               ),
             ),
         ]),
@@ -478,7 +478,7 @@ class _PesertaRow extends StatelessWidget {
                       value: p.lunas,
                       activeColor: AppColors.primary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      side: const BorderSide(color: AppColors.borderStrong, width: 1.6),
+                      side: BorderSide(color: AppColors.borderStrong, width: 1.6),
                       onChanged: (v) => onLunas(v ?? false),
                       semanticLabel: 'Lunas ${p.nama}',
                     ),

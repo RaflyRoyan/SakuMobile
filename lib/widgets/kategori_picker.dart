@@ -81,7 +81,7 @@ class _KategoriBertingkatState extends State<KategoriBertingkat> {
     final children = <Widget>[];
     if (widget.bertingkat) {
       final induk = indukUntuk(widget.kategori, widget.kelompok);
-      children.add(_Label('Kategori'));
+      children.add(const _Label('Kategori'));
       children.add(_Chips(
         options: [for (final g in induk) (g.id, g.nama)],
         value: _induk,
@@ -95,7 +95,7 @@ class _KategoriBertingkatState extends State<KategoriBertingkat> {
       ));
       if (_induk != null) {
         children.add(const SizedBox(height: 12));
-        children.add(_Label('Sub kategori'));
+        children.add(const _Label('Sub kategori'));
         children.add(_Chips(
           options: [for (final k in widget.kategori.where((k) => indukId(k) == _induk)) (k.id, k.nama)],
           value: widget.value,
@@ -104,14 +104,14 @@ class _KategoriBertingkatState extends State<KategoriBertingkat> {
         ));
       }
     } else {
-      children.add(_Label('Kategori'));
+      children.add(const _Label('Kategori'));
       children.add(_Chips(options: [for (final k in widget.kategori) (k.id, k.nama)], value: widget.value, enabled: widget.enabled, onTap: widget.onChanged));
     }
     if (widget.kategori.isEmpty) {
-      children.add(const Text('Belum ada kategori. Admin menambahkannya lewat versi web.', style: TextStyle(fontSize: 13, color: AppColors.muted)));
+      children.add(Text('Belum ada kategori. Admin menambahkannya lewat versi web.', style: TextStyle(fontSize: 13, color: AppColors.muted)));
     }
     if (widget.error != null) {
-      children.add(Padding(padding: const EdgeInsets.only(top: 6), child: Text(widget.error!, style: const TextStyle(fontSize: 12, color: AppColors.out))));
+      children.add(Padding(padding: const EdgeInsets.only(top: 6), child: Text(widget.error!, style: TextStyle(fontSize: 12, color: AppColors.out))));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
   }
@@ -125,7 +125,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+        child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
       );
 }
 
@@ -181,7 +181,7 @@ class ChipPilihan extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _Label(label),
       _Chips(options: options, value: value, enabled: enabled, onTap: onChanged),
-      if (error != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(error!, style: const TextStyle(fontSize: 12, color: AppColors.out))),
+      if (error != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(error!, style: TextStyle(fontSize: 12, color: AppColors.out))),
     ]);
   }
 }

@@ -47,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   const SizedBox(height: 16),
                   const Text('Saku', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(height: 24),
-                  const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.mint)),
+                  SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.mint)),
                 ],
               ),
             ),

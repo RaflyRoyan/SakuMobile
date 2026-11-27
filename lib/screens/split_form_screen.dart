@@ -396,7 +396,7 @@ class _SplitWizardState extends State<_SplitWizard> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('Langkah ${_step + 1} dari 4 · ${_langkah[_step]}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                Text('Langkah ${_step + 1} dari 4 · ${_langkah[_step]}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
                 const SizedBox(height: 6),
                 ProgressBar(value: (_step + 1) / 4, color: AppColors.primary),
               ]),
@@ -428,7 +428,7 @@ class _SplitWizardState extends State<_SplitWizard> {
   Widget _bottomBar() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_pesan != null) ...[
           InfoNote(icon: Icons.error_outline_rounded, bg: AppColors.outBg, fg: AppColors.outText, child: Text(_pesan!)),
@@ -448,7 +448,7 @@ class _SplitWizardState extends State<_SplitWizard> {
   // ── UI langkah
 
   List<Widget> _langkahStruk() => [
-        const Text('Foto struknya, nanti item terisi otomatis. Foto diproses di HP, tidak dikirim ke mana pun.', style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.inkSoft)),
+        Text('Foto struknya, nanti item terisi otomatis. Foto diproses di HP, tidak dikirim ke mana pun.', style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.inkSoft)),
         const SizedBox(height: 16),
         if (_ocrBusy)
           const SakuCard(
@@ -496,7 +496,7 @@ class _SplitWizardState extends State<_SplitWizard> {
           _NominalRow(label: 'Servis', controller: _servis, error: _err('servis'), onChanged: () => _ubah(() {})),
           const SizedBox(height: 10),
           _NominalRow(label: 'Diskon', controller: _diskon, error: _err('diskon'), onChanged: () => _ubah(() {})),
-          const Divider(height: 24, color: AppColors.divider),
+          Divider(height: 24, color: AppColors.divider),
           _TotalRow('Subtotal', h.subtotal),
           const SizedBox(height: 4),
           _TotalRow('Total', h.total, besar: true),
@@ -525,14 +525,14 @@ class _SplitWizardState extends State<_SplitWizard> {
             label: Text(p.lunas ? '${p.nama} (lunas)' : p.nama),
             avatar: p.saya ? const Icon(Icons.person_rounded, size: 18) : null,
             backgroundColor: p.saya ? AppColors.inBg : AppColors.surface,
-            side: const BorderSide(color: AppColors.borderStrong),
+            side: BorderSide(color: AppColors.borderStrong),
             onDeleted: p.saya || p.lunas ? null : () => _hapusPeserta(i),
             deleteButtonTooltipMessage: 'Hapus ${p.nama}',
           ),
       ]),
       for (final (i, _) in _peserta.indexed)
-        if (_err('peserta.$i.nama') != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_err('peserta.$i.nama')!, style: const TextStyle(fontSize: 12, color: AppColors.out))),
-      if (_err('peserta') != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_err('peserta')!, style: const TextStyle(fontSize: 12, color: AppColors.out))),
+        if (_err('peserta.$i.nama') != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_err('peserta.$i.nama')!, style: TextStyle(fontSize: 12, color: AppColors.out))),
+      if (_err('peserta') != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_err('peserta')!, style: TextStyle(fontSize: 12, color: AppColors.out))),
       const SizedBox(height: 12),
       _TambahPeserta(
         saran: [for (final n in saran) if (!_peserta.any((p) => p.nama.toLowerCase() == n.toLowerCase())) n],
@@ -569,7 +569,7 @@ class _SplitWizardState extends State<_SplitWizard> {
                 ),
             ]),
             if (_err('items.$i.peserta') != null)
-              Padding(padding: const EdgeInsets.only(top: 6), child: Text(_err('items.$i.peserta')!, style: const TextStyle(fontSize: 12, color: AppColors.out))),
+              Padding(padding: const EdgeInsets.only(top: 6), child: Text(_err('items.$i.peserta')!, style: TextStyle(fontSize: 12, color: AppColors.out))),
           ]),
         ),
         const SizedBox(height: 10),
@@ -632,7 +632,7 @@ class _SplitWizardState extends State<_SplitWizard> {
       const OverlineLabel('Bagian tiap orang'),
       _BagianCard(peserta: _peserta, nominal: h.nominal, total: h.total),
       const SizedBox(height: 8),
-      const Text('Pajak, servis & diskon dibagi sebanding dengan pesanan tiap orang.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text('Pajak, servis & diskon dibagi sebanding dengan pesanan tiap orang.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ];
   }
 }
@@ -655,10 +655,10 @@ class _PilihanStruk extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(hint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+        Icon(Icons.chevron_right_rounded, color: AppColors.muted),
       ]),
     );
   }
@@ -689,7 +689,7 @@ class _ItemCard extends StatelessWidget {
               decoration: InputDecoration(hintText: 'Nama item $nomor', errorText: errNama, isDense: true),
             ),
           ),
-          IconButton(tooltip: 'Hapus item', icon: const Icon(Icons.delete_outline_rounded, color: AppColors.muted), onPressed: onHapus),
+          IconButton(tooltip: 'Hapus item', icon: Icon(Icons.delete_outline_rounded, color: AppColors.muted), onPressed: onHapus),
         ]),
         const SizedBox(height: 10),
         Padding(
@@ -785,7 +785,7 @@ class _BagianCard extends StatelessWidget {
               Text(rupiah(i < nominal.length ? nominal[i] : 0), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             ]),
           ),
-        const Divider(height: 18, color: AppColors.divider),
+        Divider(height: 18, color: AppColors.divider),
         _TotalRow('Total', total, besar: true),
       ]),
     );

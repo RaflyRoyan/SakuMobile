@@ -54,7 +54,7 @@ class BudgetScreen extends StatelessWidget {
           style: const TextStyle(fontFeatures: AppTheme.tabular),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               Row(children: [
                 const Expanded(child: Text('Anggaran', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
@@ -93,7 +93,7 @@ class BudgetScreen extends StatelessWidget {
                   for (final k in tanpaBatas) ...[_GroupCard(k: k), const SizedBox(height: 12)],
                 ],
                 const SizedBox(height: 4),
-                const Text('Sisa anggaran hangus saat tutup buku.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('Sisa anggaran hangus saat tutup buku.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ],
           ),
@@ -123,7 +123,7 @@ class _Hero extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _oneLine(label, const TextStyle(fontSize: 11, color: AppColors.mintText)),
+              _oneLine(label, TextStyle(fontSize: 11, color: AppColors.mintText)),
               const SizedBox(height: 4),
               _oneLine(value, TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
             ]),
@@ -142,7 +142,7 @@ class _Hero extends StatelessWidget {
             child: Text(periode.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
           ),
           const SizedBox(height: 16),
-          const Text('Terpakai', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
+          Text('Terpakai', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
           const SizedBox(height: 4),
           _oneLine(rupiah(t?.terpakai ?? 0), const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
           if (batas != null && batas > 0) ...[
@@ -221,7 +221,7 @@ class _GroupCard extends StatelessWidget {
                     child: Text.rich(
                       TextSpan(children: [
                         TextSpan(text: rupiah(k.terpakai), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                        if (limit != null) TextSpan(text: '  / ${rupiah(limit)}', style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w500)),
+                        if (limit != null) TextSpan(text: '  / ${rupiah(limit)}', style: TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w500)),
                       ]),
                       maxLines: 1,
                       softWrap: false,
@@ -245,7 +245,7 @@ class _GroupCard extends StatelessWidget {
             ]),
           ),
           if (k.sub.isNotEmpty) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.divider),
+            Divider(height: 1, thickness: 1, color: AppColors.divider),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               child: Column(children: [for (final sub in k.sub) _SubRow(sub: sub)]),
@@ -380,7 +380,7 @@ class _EditBudgetScreenState extends State<EditBudgetScreen> {
                 future: _future,
                 builder: (context, s) {
                   if (s.hasError) return ErrorState(message: errorMessage(s.error!), onRetry: () => Navigator.pop(context));
-                  if (!s.hasData) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                  if (!s.hasData) return Center(child: CircularProgressIndicator(color: AppColors.primary));
                   final (kelompok, kategori) = s.data!;
                   final aktif = kategori.where((c) => c.aktif).toList();
                   return ListView(
@@ -388,7 +388,7 @@ class _EditBudgetScreenState extends State<EditBudgetScreen> {
                     children: [
                       Text(widget.periode.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
-                      const Text('Kosongkan batas kategori induk supaya dihitung dari jumlah sub kategorinya.', style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
+                      Text('Kosongkan batas kategori induk supaya dihitung dari jumlah sub kategorinya.', style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
                       const SizedBox(height: 16),
                       for (final k in kelompok.where((k) => k.aktif)) ...[
                         _kelompokCard(k, aktif.where((c) => indukId(c) == k.id).toList()),
@@ -415,7 +415,7 @@ class _EditBudgetScreenState extends State<EditBudgetScreen> {
         children: [
           Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: bold ? 15 : 13, fontWeight: bold ? FontWeight.w700 : FontWeight.w600)),
           if ((_terpakai[id] ?? 0) > 0)
-            Text('terpakai ${rupiah(_terpakai[id]!)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text('terpakai ${rupiah(_terpakai[id]!)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
         ],
       );
 

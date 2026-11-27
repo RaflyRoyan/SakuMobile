@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../api/saku_api.dart';
+import '../services/app_prefs.dart';
 import '../services/app_services.dart';
 import '../services/jadwal_pengingat.dart';
 
@@ -81,6 +82,14 @@ class SessionController extends ChangeNotifier {
   /// Tab requested from outside HomeShell (e.g. a Tabungan transaction tapped
   /// in Riwayat or in the edit form). HomeShell listens and switches tabs.
   final tabDiminta = ValueNotifier<int?>(null);
+
+  /// Theme choice; `SakuApp` listens and swaps the palette.
+  late final tema = ValueNotifier<TemaApp>(services.prefs.tema);
+
+  Future<void> setTema(TemaApp t) async {
+    tema.value = t;
+    await services.prefs.setTema(t);
+  }
 
   void bukaTab(int tab) {
     tabDiminta.value = null;

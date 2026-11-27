@@ -107,7 +107,7 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Hapus QRIS?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: const Text('Kartu tagihan berikutnya dibuat tanpa QR sampai kamu upload lagi.'),
         actions: [
@@ -133,23 +133,23 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                         children: [
-                          const InfoNote(
+                          InfoNote(
                             icon: Icons.info_outline_rounded,
                             bg: AppColors.transferBg,
                             fg: AppColors.infoText,
-                            child: Text('Pakai QRIS merchant (mis. GoPay Merchant/GoBiz), bukan QR kirim uang pribadi.'),
+                            child: const Text('Pakai QRIS merchant (mis. GoPay Merchant/GoBiz), bukan QR kirim uang pribadi.'),
                           ),
                           const SizedBox(height: 16),
                           if (_tersimpan != null && _baru == null)
                             _MerchantCard(judul: 'QRIS tersimpan', merchant: _tersimpan!.merchant, kota: _tersimpan!.kota)
                           else if (_tersimpan == null && _baru == null)
-                            const SakuCard(
-                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                            SakuCard(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                               child: Column(children: [
                                 Icon(Icons.qr_code_2_rounded, size: 40, color: AppColors.dashed),
-                                SizedBox(height: 8),
-                                Text('Belum ada QRIS', style: TextStyle(fontWeight: FontWeight.w700)),
-                                SizedBox(height: 4),
+                                const SizedBox(height: 8),
+                                const Text('Belum ada QRIS', style: TextStyle(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 4),
                                 Text('Upload gambar QRIS merchant-mu agar kartu tagihan berisi QR bernominal.',
                                     textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
                               ]),
@@ -196,9 +196,9 @@ class _MerchantCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(judul, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(judul, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             Text(merchant.isEmpty ? '(tanpa nama merchant)' : merchant, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            if (kota.isNotEmpty) Text(kota, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+            if (kota.isNotEmpty) Text(kota, style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ]),
         ),
       ]),

@@ -24,7 +24,7 @@ class SplitListScreen extends StatelessWidget {
               title: 'Split Bill',
               trailing: IconButton(
                 tooltip: 'Terima QRIS',
-                icon: const Icon(Icons.qr_code_2_rounded, color: AppColors.primary),
+                icon: Icon(Icons.qr_code_2_rounded, color: AppColors.accent),
                 onPressed: () => nav.pushNamed(Routes.terimaQris),
               ),
             ),
@@ -106,7 +106,7 @@ class _Ringkasan extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.mintText)),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.mintText)),
               const SizedBox(height: 4),
               Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
             ]),
@@ -117,7 +117,7 @@ class _Ringkasan extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Belum kembali ke kamu', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
+        Text('Belum kembali ke kamu', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
         const SizedBox(height: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -135,7 +135,7 @@ class _Ringkasan extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           piutang > 0 ? '$orang orang di $aktif split' : 'Semua teman sudah bayar',
-          style: const TextStyle(fontSize: 13, color: AppColors.mintText),
+          style: TextStyle(fontSize: 13, color: AppColors.mintText),
         ),
         const SizedBox(height: 16),
         Row(children: [
@@ -189,7 +189,7 @@ class _SplitCard extends StatelessWidget {
                 child: Text(s.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 8),
-              Text(rupiah(s.total), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
+              Text(rupiah(s.total), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
             ]),
             const SizedBox(height: 3),
             Text(
@@ -207,13 +207,13 @@ class _SplitCard extends StatelessWidget {
               Row(children: [
                 Expanded(child: ProgressBar(value: sudah / teman, color: lunas ? AppColors.primary : AppColors.warn, height: 5)),
                 const SizedBox(width: 8),
-                Text('$sudah/$teman', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('$sudah/$teman', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ],
           ]),
         ),
         const SizedBox(width: 2),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+        Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
       ]),
     );
   }

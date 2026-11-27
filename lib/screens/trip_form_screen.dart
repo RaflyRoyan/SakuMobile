@@ -272,8 +272,8 @@ class _TripFormState extends State<_TripForm> {
                       ],
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
                     child: Text('Akun untuk terima & kirim pelunasan.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ),
                   const SizedBox(height: 20),
@@ -287,7 +287,7 @@ class _TripFormState extends State<_TripForm> {
                           label: Text(p.saya ? '${p.nama} (kamu)' : p.nama),
                           avatar: p.saya ? const Icon(Icons.person_rounded, size: 18) : (p.terpakai ? const Icon(Icons.lock_outline_rounded, size: 16) : null),
                           backgroundColor: p.saya ? AppColors.inBg : AppColors.surface,
-                          side: const BorderSide(color: AppColors.borderStrong),
+                          side: BorderSide(color: AppColors.borderStrong),
                           onPressed: p.saya || adaNota || _saving
                               ? null
                               : () => _ubah(() {
@@ -305,8 +305,8 @@ class _TripFormState extends State<_TripForm> {
                     if (_err('peserta.$i.nama') != null) _ErrText(_err('peserta.$i.nama')!),
                   if (_err('peserta') != null) _ErrText(_err('peserta')!),
                   if (_peserta.any((p) => p.terpakai))
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'Peserta bergembok sudah dipakai di nota atau pelunasan, jadi tidak bisa dihapus.',
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -330,7 +330,7 @@ class _TripFormState extends State<_TripForm> {
                     onChanged: (v) => _ubah(() => _kategoriId = v),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Dipakai saat kamu mentransfer bagianmu ke teman yang sudah membayar duluan.',
                     style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
@@ -339,7 +339,7 @@ class _TripFormState extends State<_TripForm> {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
@@ -370,7 +370,7 @@ class _ErrText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 6),
-    child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.out)),
+    child: Text(text, style: TextStyle(fontSize: 12, color: AppColors.out)),
   );
 }
 

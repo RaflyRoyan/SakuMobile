@@ -86,14 +86,14 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Hapus trip ini?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: const Text('Semua nota, pelunasan, dan transaksi yang dibuat trip ini ikut terhapus.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.out),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: const Text('Hapus'),
           ),
         ],
@@ -132,8 +132,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                       tooltip: 'Menu',
                       icon: const Icon(Icons.more_vert_rounded),
                       onSelected: (v) => v == 'ubah' ? _ubah(t) : _hapus(t),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'ubah', child: Text('Ubah trip')),
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'ubah', child: Text('Ubah trip')),
                         PopupMenuItem(
                           value: 'hapus',
                           child: Text('Hapus trip', style: TextStyle(color: AppColors.out)),
@@ -192,13 +192,13 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             SakuCard(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               child: t.saran.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       child: Row(
                         children: [
-                          Icon(Icons.check_circle_rounded, size: 18, color: AppColors.primary),
-                          SizedBox(width: 8),
-                          Text('Semua sudah impas.', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          Icon(Icons.check_circle_rounded, size: 18, color: AppColors.accent),
+                          const SizedBox(width: 8),
+                          const Text('Semua sudah impas.', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                         ],
                       ),
                     )
@@ -221,7 +221,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             const SizedBox(height: 8),
             Text(
               'Tandai lunas setelah uang benar-benar ditransfer. Yang melibatkanmu tercatat sebagai pemasukan atau pengeluaran di ${t.akunNama}.',
-              style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.4),
+              style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.4),
             ),
             const SizedBox(height: 22),
             const OverlineLabel('Per orang'),
@@ -324,7 +324,7 @@ class _Hero extends StatelessWidget {
             '${t.peserta.length} orang · ${t.nota.length} nota · ${t.akunNama}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: AppColors.mintText),
+            style: TextStyle(fontSize: 13, color: AppColors.mintText),
           ),
         ],
       ),
@@ -399,7 +399,7 @@ class _TransferRow extends StatelessWidget {
                         backgroundColor: outline ? AppColors.surface : AppColors.primary,
                         disabledForegroundColor: AppColors.muted,
                         disabledBackgroundColor: AppColors.track,
-                        side: outline ? const BorderSide(color: AppColors.borderStrong) : null,
+                        side: outline ? BorderSide(color: AppColors.borderStrong) : null,
                         padding: EdgeInsets.zero,
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
@@ -441,7 +441,7 @@ class _PesertaRow extends StatelessWidget {
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
-                Text('Bayar ${rupiah(p.dibayar)} · bagian ${rupiah(p.bagian)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('Bayar ${rupiah(p.dibayar)} · bagian ${rupiah(p.bagian)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
           ),
@@ -485,14 +485,14 @@ class _NotaRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${tglPendek(n.tanggal)} · dibayar $pembayar · ${n.items.length} item · bagianmu ${rupiah(bagianmu)}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Text(rupiah(n.total), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+            Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
           ],
         ),
       ),

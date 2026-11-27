@@ -166,7 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         if (!setup) ...[
                           const SizedBox(height: 18),
-                          const Text(
+                          Text(
                             'Lupa password? Minta admin untuk reset.',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5),
@@ -183,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.dashed)),
-                      child: const Text(
+                      child: Text(
                         'Belum ada pengguna. Akun ini menjadi admin pertama dan bisa menambah pengguna lain.',
                         style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
                       ),
@@ -209,7 +209,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(28, 48 + MediaQuery.paddingOf(context).top, 28, 44),
-      decoration: const BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
+      decoration: BoxDecoration(color: AppColors.deep, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -217,7 +217,7 @@ class _Hero extends StatelessWidget {
           const SizedBox(height: 20),
           Text(setup ? 'Setup Admin' : 'Saku', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.7, color: Colors.white)),
           const SizedBox(height: 8),
-          const Text('Catat uang masuk dan keluar,\ndari gajian ke gajian.', style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.mintText)),
+          Text('Catat uang masuk dan keluar,\ndari gajian ke gajian.', style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.mintText)),
         ],
       ),
     );

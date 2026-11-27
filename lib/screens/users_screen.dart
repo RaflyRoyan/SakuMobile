@@ -23,7 +23,7 @@ class UsersScreen extends StatelessWidget {
             title: 'Kelola pengguna',
             trailing: IconButton(
               tooltip: 'Tambah pengguna',
-              icon: const Icon(Icons.person_add_alt_rounded, color: AppColors.primary),
+              icon: Icon(Icons.person_add_alt_rounded, color: AppColors.accent),
               onPressed: () => showSakuSheet<void>(context, builder: (_) => const _UserSheet()),
             ),
           ),
@@ -47,12 +47,12 @@ class UsersScreen extends StatelessWidget {
                           title: Text(u.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           subtitle: Text(
                             '@${u.username}${u.lastLogin != null ? ' · login ${tglSedang(u.lastLogin!)}' : ''}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            style: TextStyle(fontSize: 12, color: AppColors.muted),
                           ),
                           trailing: !u.aktif
                               ? const Pill('Nonaktif')
                               : u.isAdmin
-                                  ? const Pill('Admin', bg: AppColors.transferBg, fg: AppColors.transfer)
+                                  ? Pill('Admin', bg: AppColors.transferBg, fg: AppColors.transfer)
                                   : null,
                         ),
                     ]),

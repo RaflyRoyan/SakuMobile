@@ -119,7 +119,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
           _LockScreen(busy: _busy, error: _error, onUnlock: _unlock, onLogout: widget.onLogout)
         else if (_hidden)
           // Hides balances from the recent-apps preview.
-          const ColoredBox(color: AppColors.deep),
+          ColoredBox(color: AppColors.deep),
       ],
     );
   }
@@ -147,14 +147,14 @@ class _LockScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const Text('Saku terkunci', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Buka dengan sidik jari, wajah, atau PIN HP.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.mintText),
               ),
               if (error != null) ...[
                 const SizedBox(height: 16),
-                Text(error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.peachBright)),
+                Text(error!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.peachBright)),
               ],
               const Spacer(),
               SizedBox(
@@ -163,7 +163,7 @@ class _LockScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: busy ? null : onUnlock,
                   icon: busy
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.deep))
+                      ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.deep))
                       : const Icon(Icons.fingerprint_rounded),
                   label: const Text('Buka kunci'),
                   style: FilledButton.styleFrom(

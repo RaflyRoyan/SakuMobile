@@ -28,12 +28,12 @@ class SavingsScreen extends StatelessWidget {
               simpan
                   ? 'Setor ${rupiah(r.nominal)} dari ${r.akunNama} dan transaksi keluarnya akan dihapus. Saldo akun kembali bertambah.'
                   : '${rupiah(r.nominal)} dari ${r.akunNama}. Transaksi pemasukan Tarik Tabungan ikut dihapus.',
-              style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5)),
+              style: TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5)),
           const SizedBox(height: 18),
           Row(children: [
             Expanded(child: OutlineBtn('Batal', height: 50, radius: 14, fontSize: 15, onPressed: () => Navigator.pop(ctx, false))),
             const SizedBox(width: 10),
-            Expanded(child: PrimaryButton('Hapus', height: 50, color: AppColors.out, onPressed: () => Navigator.pop(ctx, true))),
+            Expanded(child: PrimaryButton('Hapus', height: 50, color: AppColors.danger, onPressed: () => Navigator.pop(ctx, true))),
           ]),
         ],
       ),
@@ -58,7 +58,7 @@ class SavingsScreen extends StatelessWidget {
           style: const TextStyle(fontFeatures: AppTheme.tabular),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               const Text('Tabungan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 20),
@@ -68,11 +68,11 @@ class SavingsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Total tabungan', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
+                    Text('Total tabungan', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
                     const SizedBox(height: 4),
                     Text(rupiah(t.total), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
                     const SizedBox(height: 6),
-                    const Text('Setor kapan saja dari saldo akun, sisanya masuk otomatis saat tutup buku.', style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.mintText)),
+                    Text('Setor kapan saja dari saldo akun, sisanya masuk otomatis saat tutup buku.', style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.mintText)),
                     const SizedBox(height: 14),
                     Row(children: [
                       Expanded(
@@ -118,7 +118,7 @@ class SavingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const SectionHeader('Per akun'),
               if (t.perAkun.isEmpty)
-                const SakuCard(child: Text('Belum ada tabungan. Setor sekarang, atau sisa saldo setiap akun masuk ke sini saat periode ditutup.', style: TextStyle(color: AppColors.muted)))
+                SakuCard(child: Text('Belum ada tabungan. Setor sekarang, atau sisa saldo setiap akun masuk ke sini saat periode ditutup.', style: TextStyle(color: AppColors.muted)))
               else
                 SakuCard(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -140,8 +140,8 @@ class SavingsScreen extends StatelessWidget {
                     for (final r in riwayat)
                       _Line(
                         leading: r.masuk
-                            ? const IconTile(text: 'IN', bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10)
-                            : const IconTile(text: 'OUT', bg: AppColors.outBg, fg: AppColors.out, size: 36, radius: 10),
+                            ? IconTile(text: 'IN', bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10)
+                            : IconTile(text: 'OUT', bg: AppColors.outBg, fg: AppColors.out, size: 36, radius: 10),
                         title: _judul(r),
                         subtitle: r.jenisTabungan == JenisTabungan.simpan
                             ? '${r.akunNama} · ${tglPendek(r.tanggal)}'
@@ -158,7 +158,7 @@ class SavingsScreen extends StatelessWidget {
                                 tooltip: r.jenisTabungan == JenisTabungan.simpan ? 'Hapus setor' : 'Batalkan tarik',
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () => _hapus(context, r),
-                                icon: const Icon(Icons.undo_rounded, size: 20, color: AppColors.muted),
+                                icon: Icon(Icons.undo_rounded, size: 20, color: AppColors.muted),
                               ),
                           ],
                         ),
@@ -235,7 +235,7 @@ class _TarikSheetState extends State<_TarikSheet> {
       children: [
         Row(children: [
           const Expanded(child: Text('Tarik tabungan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-          IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: AppColors.ink)),
+          IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: Icon(Icons.close_rounded, color: AppColors.ink)),
         ]),
         const SizedBox(height: 8),
         LabeledField(
@@ -258,8 +258,8 @@ class _TarikSheetState extends State<_TarikSheet> {
               child: Row(children: [
                 Text(_akun.nama, style: const TextStyle(fontSize: 15)),
                 const Spacer(),
-                Text('tersedia ${rupiah(_akun.saldo)}', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                const Icon(Icons.expand_more_rounded, color: AppColors.muted),
+                Text('tersedia ${rupiah(_akun.saldo)}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                Icon(Icons.expand_more_rounded, color: AppColors.muted),
               ]),
             ),
           ),
@@ -279,10 +279,10 @@ class _TarikSheetState extends State<_TarikSheet> {
         Text.rich(
           TextSpan(children: [
             TextSpan(text: 'Uang akan masuk ke saldo ${_akun.nama} periode aktif sebagai pemasukan '),
-            const TextSpan(text: 'Tarik Tabungan', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+            TextSpan(text: 'Tarik Tabungan', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
             const TextSpan(text: '.'),
           ]),
-          style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
+          style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
@@ -316,7 +316,7 @@ class _Line extends StatelessWidget {
               children: [
                 Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
           ),
@@ -437,23 +437,23 @@ class _SetorSheetState extends State<SetorSheet> {
       children: [
         Row(children: [
           const Expanded(child: Text('Setor ke tabungan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-          IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: AppColors.ink)),
+          IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: Icon(Icons.close_rounded, color: AppColors.ink)),
         ]),
         const SizedBox(height: 4),
-        const InfoNote(
+        InfoNote(
           icon: Icons.savings_outlined,
           bg: AppColors.inBg,
           fg: AppColors.primaryDark,
-          child: Text('Saldo akun langsung berkurang dan masuk tabungan. Tidak dihitung sebagai pengeluaran.'),
+          child: const Text('Saldo akun langsung berkurang dan masuk tabungan. Tidak dihitung sebagai pengeluaran.'),
         ),
         const SizedBox(height: 16),
         if (_akun == null && _loadError == null)
-          const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
+          Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
         else if (_akun == null)
           ErrorState(message: errorMessage(_loadError!), onRetry: _muatAkun)
         else if (akun == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text('Belum ada akun dengan saldo yang bisa disetor.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
           )
         else ...[
@@ -507,13 +507,13 @@ class _SetorSheetState extends State<SetorSheet> {
                 ),
                 child: Row(children: [
                   Expanded(child: Text(tglPanjang(_tanggal), style: const TextStyle(fontSize: 15))),
-                  const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
+                  Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
                 ]),
               ),
             ),
           ),
           if (errTanggal != null)
-            Padding(padding: const EdgeInsets.only(top: 6, left: 4), child: Text(errTanggal, style: const TextStyle(fontSize: 12, color: AppColors.out))),
+            Padding(padding: const EdgeInsets.only(top: 6, left: 4), child: Text(errTanggal, style: TextStyle(fontSize: 12, color: AppColors.out))),
           const SizedBox(height: 16),
           LabeledField(
             label: 'Keterangan (opsional)',

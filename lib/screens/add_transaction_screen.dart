@@ -99,7 +99,7 @@ class _OnceLoaderState<T> extends State<_OnceLoader<T>> {
       future: _future,
       builder: (context, s) {
         if (s.hasError) return ErrorState(message: errorMessage(s.error!), onRetry: () => setState(() => _future = widget.load()));
-        if (!s.hasData) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+        if (!s.hasData) return Center(child: CircularProgressIndicator(color: AppColors.primary));
         return widget.builder(s.data as T);
       },
     );
@@ -276,13 +276,13 @@ class _TransaksiFormState extends State<_TransaksiForm> {
           const SizedBox(height: 14),
           Text(
             '${tx.judul} · ${rupiah(tx.nominal)} dari ${tx.akunNama}. Saldo akun dihitung ulang dan transaksi tidak bisa dikembalikan.',
-            style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5),
+            style: TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5),
           ),
           const SizedBox(height: 18),
           Row(children: [
             Expanded(child: OutlineBtn('Batal', height: 50, radius: 14, fontSize: 15, onPressed: () => Navigator.pop(ctx, false))),
             const SizedBox(width: 10),
-            Expanded(child: PrimaryButton('Hapus', height: 50, color: AppColors.out, onPressed: () => Navigator.pop(ctx, true))),
+            Expanded(child: PrimaryButton('Hapus', height: 50, color: AppColors.danger, onPressed: () => Navigator.pop(ctx, true))),
           ]),
         ],
       ),
@@ -314,7 +314,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
         SelectRow(
           label: 'Tanggal',
           value: tglPanjang(_tanggal),
-          trailing: const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
+          trailing: Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted),
           onTap: _locked ? null : _pickTanggal,
           error: _err('tanggal'),
         ),
@@ -330,7 +330,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Row(children: [
-              const SizedBox(width: 96, child: Text('Biaya admin', style: TextStyle(fontSize: 13, color: AppColors.muted))),
+              SizedBox(width: 96, child: Text('Biaya admin', style: TextStyle(fontSize: 13, color: AppColors.muted))),
               const SizedBox(width: 12),
               Expanded(child: NominalField(controller: _admin, dense: true, errorText: _err('biayaAdmin'))),
             ]),
@@ -352,7 +352,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
           child: Row(children: [
-            const SizedBox(width: 96, child: Text('Deskripsi', style: TextStyle(fontSize: 13, color: AppColors.muted))),
+            SizedBox(width: 96, child: Text('Deskripsi', style: TextStyle(fontSize: 13, color: AppColors.muted))),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
@@ -379,7 +379,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const SizedBox(width: 96, child: Text('Label', style: TextStyle(fontSize: 13, color: AppColors.muted))),
+              SizedBox(width: 96, child: Text('Label', style: TextStyle(fontSize: 13, color: AppColors.muted))),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
@@ -471,11 +471,11 @@ class _TransaksiFormState extends State<_TransaksiForm> {
                   const SizedBox(height: 2),
                   _AmountInput(controller: _nominal, color: txColor(_tipe), enabled: !_locked, autofocus: tx == null),
                   if (_err('nominal') != null)
-                    Text(_err('nominal')!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.out)),
+                    Text(_err('nominal')!, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.out)),
                   if (!_locked && akunSaldo != null && _tipe != TipeTransaksi.masuk) ...[
                     const SizedBox(height: 6),
                     Text('Saldo ${_namaAkun(_akunId) ?? ''}: ${rupiah(akunSaldo)}',
-                        textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ],
                 ]),
               ),
@@ -484,19 +484,19 @@ class _TransaksiFormState extends State<_TransaksiForm> {
               Opacity(opacity: _locked ? 0.6 : 1, child: fields),
               if (_tertutup && !_locked) ...[
                 const SizedBox(height: 18),
-                const InfoNote(
+                InfoNote(
                   icon: Icons.info_outline_rounded,
                   bg: AppColors.transferBg,
                   fg: AppColors.infoText,
-                  child: Text('Periode transaksi ini sudah ditutup. Setelah disimpan, setor tabungan periode itu dihitung ulang.'),
+                  child: const Text('Periode transaksi ini sudah ditutup. Setelah disimpan, setor tabungan periode itu dihitung ulang.'),
                 ),
               ] else if (tx != null && !_locked) ...[
                 const SizedBox(height: 18),
-                const InfoNote(
+                InfoNote(
                   icon: Icons.swap_horiz_rounded,
                   bg: AppColors.warnBg,
                   fg: AppColors.warnText,
-                  child: Text('Kalau tanggal diganti ke periode lain, transaksi otomatis pindah periode.'),
+                  child: const Text('Kalau tanggal diganti ke periode lain, transaksi otomatis pindah periode.'),
                 ),
               ],
               if (_formError != null) ...[
@@ -508,7 +508,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+          decoration: BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
           child: _locked
               ? Row(children: [
                   Expanded(child: OutlineBtn('Kembali', height: 54, radius: 16, fontSize: 16, onPressed: () => Navigator.pop(context))),
@@ -525,10 +525,10 @@ class _TransaksiFormState extends State<_TransaksiForm> {
                           onPressed: _busy ? null : _confirmDelete,
                           style: OutlinedButton.styleFrom(
                             padding: EdgeInsets.zero,
-                            side: const BorderSide(color: AppColors.out),
+                            side: BorderSide(color: AppColors.out),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
-                          child: const Icon(Icons.delete_outline_rounded, color: AppColors.out, semanticLabel: 'Hapus transaksi'),
+                          child: Icon(Icons.delete_outline_rounded, color: AppColors.out, semanticLabel: 'Hapus transaksi'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -624,7 +624,7 @@ class _AmountInput extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Text('Rp', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted)),
+        Text('Rp', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted)),
         const SizedBox(width: 8),
         IntrinsicWidth(
           child: TextField(

@@ -145,13 +145,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           const SizedBox(height: 14),
           Text(
             '${t.judul} · ${rupiah(t.nominal)} (${tglSedang(t.tanggal)}). Saldo akun dihitung ulang dan transaksi tidak bisa dikembalikan.',
-            style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5),
+            style: TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5),
           ),
           const SizedBox(height: 18),
           Row(children: [
             Expanded(child: OutlineBtn('Batal', height: 50, radius: 14, fontSize: 15, onPressed: () => Navigator.pop(ctx, false))),
             const SizedBox(width: 10),
-            Expanded(child: PrimaryButton('Hapus', height: 50, color: AppColors.out, onPressed: () => Navigator.pop(ctx, true))),
+            Expanded(child: PrimaryButton('Hapus', height: 50, color: AppColors.danger, onPressed: () => Navigator.pop(ctx, true))),
           ]),
         ],
       ),
@@ -303,7 +303,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               onRefresh: _load,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
                 children: [
                   Row(
                     children: [
@@ -328,7 +328,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.ink,
                               backgroundColor: AppColors.surface,
-                              side: const BorderSide(color: AppColors.borderStrong),
+                              side: BorderSide(color: AppColors.borderStrong),
                               padding: const EdgeInsets.symmetric(horizontal: 12),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -342,10 +342,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   TextField(
                     controller: _search,
                     onChanged: _onSearch,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Cari deskripsi…',
                       prefixIcon: Icon(Icons.search_rounded, color: AppColors.muted, size: 20),
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     textInputAction: TextInputAction.search,
                   ),
@@ -368,20 +368,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     const SizedBox(height: 16),
                   ],
                   if (_loading && _items.isEmpty)
-                    const Padding(padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
+                    Padding(padding: const EdgeInsets.symmetric(vertical: 40), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
                   else if (_error != null)
                     ErrorState(message: errorMessage(_error!), onRetry: _load)
                   else if (_items.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 40),
                       child: Text(adaFilter ? 'Tidak ada transaksi yang cocok.' : 'Tidak ada transaksi.',
-                          textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                          textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
                     ),
                   for (final e in days.entries) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
                       child: Text(labelHari(e.key).toUpperCase(),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.5)),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.5)),
                     ),
                     SakuCard(
                       padding: EdgeInsets.zero,
@@ -396,7 +396,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               _total--;
                             }),
                             background: Container(
-                              color: AppColors.out,
+                              color: AppColors.danger,
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 20),
                               child: const Row(mainAxisSize: MainAxisSize.min, children: [
@@ -426,12 +426,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Center(
                         child: _loadingMore
-                            ? const CircularProgressIndicator(color: AppColors.primary)
+                            ? CircularProgressIndicator(color: AppColors.primary)
                             : OutlineBtn('Muat lebih banyak', onPressed: () => _load(more: true)),
                       ),
                     ),
                   if (_items.isNotEmpty)
-                    Text('Menampilkan ${_items.length} dari $_total transaksi', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text('Menampilkan ${_items.length} dari $_total transaksi', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
             ),
@@ -461,8 +461,8 @@ class _PilihBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-      decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+      padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + MediaQuery.paddingOf(context).bottom),
+      decoration: BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -473,7 +473,7 @@ class _PilihBar extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(semuaDipilih ? 'Batal pilih semua' : 'Pilih semua',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.accent)),
               ),
             ),
           ]),
@@ -505,13 +505,13 @@ class _RingkasanLabelCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const IconTile(icon: Icons.sell_outlined, bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10),
+          IconTile(icon: Icons.sell_outlined, bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               Text(['${r.jumlah} transaksi', ?rentang].join(' · '),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
         ]),
@@ -546,7 +546,7 @@ class _RingkasanLabelCard extends StatelessWidget {
             ),
         ],
         const SizedBox(height: 2),
-        const Text('Transfer tidak dihitung.', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text('Transfer tidak dihitung.', style: TextStyle(fontSize: 11, color: AppColors.muted)),
       ]),
     );
   }
@@ -630,7 +630,7 @@ class _BeriLabelSheetState extends State<BeriLabelSheet> {
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text('Beri label', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text('${widget.dipilih.length} transaksi dipilih.', style: const TextStyle(fontSize: 14, color: AppColors.inkSoft)),
+      Text('${widget.dipilih.length} transaksi dipilih.', style: TextStyle(fontSize: 14, color: AppColors.inkSoft)),
       const SizedBox(height: 14),
       LabeledField(
         label: 'Label',
@@ -644,7 +644,7 @@ class _BeriLabelSheetState extends State<BeriLabelSheet> {
           onSubmitted: (_) => teks.isEmpty ? null : _kirim(teks),
           decoration: InputDecoration(
             hintText: 'mis. Liburan Jogja',
-            prefixIcon: const Icon(Icons.sell_outlined, size: 18, color: AppColors.muted),
+            prefixIcon: Icon(Icons.sell_outlined, size: 18, color: AppColors.muted),
             counterText: '',
             errorText: _errLabel,
           ),

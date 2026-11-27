@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'api/api_client.dart';
 import 'api/saku_api.dart';
@@ -20,6 +21,7 @@ import 'screens/trip_form_screen.dart';
 import 'screens/trip_list_screen.dart';
 import 'screens/trip_nota_screen.dart';
 import 'screens/users_screen.dart';
+import 'services/app_prefs.dart';
 import 'services/app_services.dart';
 import 'services/platform_services.dart';
 import 'state/app_scope.dart';
@@ -65,7 +67,7 @@ class SakuApp extends StatefulWidget {
   State<SakuApp> createState() => _SakuAppState();
 }
 
-class _SakuAppState extends State<SakuApp> {
+class _SakuAppState extends State<SakuApp> with WidgetsBindingObserver {
   final _navKey = GlobalKey<NavigatorState>();
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   late final SessionController _session;
@@ -76,6 +78,9 @@ class _SakuAppState extends State<SakuApp> {
     final api = widget.api ?? SakuApi(ApiClient());
     _session = SessionController(api, widget.services ?? AppServices.memori());
     api.client.onUnauthorized = _onExpired;
+    WidgetsBinding.instance.addObserver(this);
+    _session.tema.addListener(_applyTema);
+    _usePalette();
     _session.services.pengingat.init(onTap: _onNotifTap);
   }
 
@@ -83,10 +88,10 @@ class _SakuAppState extends State<SakuApp> {
     if (_session.user == null) return;
     _session.expire();
     _navKey.currentState?.pushNamedAndRemoveUntil(Routes.login, (_) => false);
-    _messengerKey.currentState?.showSnackBar(const SnackBar(
-      content: Text('Sesi berakhir, silakan login ulang.'),
+    _messengerKey.currentState?.showSnackBar(SnackBar(
+      content: const Text('Sesi berakhir, silakan login ulang.'),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.outText,
+      backgroundColor: AppColors.danger,
     ));
   }
 
@@ -111,8 +116,38 @@ class _SakuAppState extends State<SakuApp> {
     _navKey.currentState?.pushNamedAndRemoveUntil(Routes.login, (_) => false);
   }
 
+  /// Picks the palette for the theme setting; true when it changed.
+  bool _usePalette() {
+    final dark = switch (_session.tema.value) {
+      TemaApp.terang => false,
+      TemaApp.gelap => true,
+      TemaApp.sistem => WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
+    };
+    final p = dark ? SakuPalette.dark : SakuPalette.light;
+    if (identical(p, AppColors.palette)) return false;
+    AppColors.use(p);
+    return true;
+  }
+
+  /// Colours are read from [AppColors] in build methods (many in const-free
+  /// widgets that would not rebuild on their own), so rebuild every element.
+  void _applyTema() {
+    if (!_usePalette() || !mounted) return;
+    setState(() {});
+    void rebuild(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(rebuild);
+    }
+    (context as Element).visitChildren(rebuild);
+  }
+
+  @override
+  void didChangePlatformBrightness() => _applyTema();
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _session.tema.removeListener(_applyTema);
     _session.dispose();
     super.dispose();
   }
@@ -124,10 +159,14 @@ class _SakuAppState extends State<SakuApp> {
       child: MaterialApp(
         title: 'Saku',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
+        theme: AppTheme.build(),
+        themeAnimationDuration: Duration.zero,
         navigatorKey: _navKey,
         scaffoldMessengerKey: _messengerKey,
-        builder: (context, child) => AppLock(session: _session, onLogout: _logoutFromLock, child: child!),
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.overlay,
+          child: AppLock(session: _session, onLogout: _logoutFromLock, child: child!),
+        ),
         initialRoute: Routes.splash,
         routes: {
           Routes.splash: (_) => const SplashScreen(),

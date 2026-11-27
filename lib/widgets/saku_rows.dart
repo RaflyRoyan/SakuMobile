@@ -8,11 +8,11 @@ import '../utils/format.dart';
 import 'common.dart';
 import 'label_widgets.dart';
 
-const _badgePalette = [
+List<(Color, Color)> get _badgePalette => [
   (AppColors.transferBg, AppColors.transfer),
-  (Color(0xFFFBF0D9), AppColors.warnStrong),
-  (Color(0xFFEFE7F7), Color(0xFF5B2E8C)),
-  (AppColors.inBg, AppColors.primary),
+  (AppColors.warnBg, AppColors.warnStrong),
+  (AppColors.violetBg, AppColors.violet),
+  (AppColors.inBg, AppColors.masuk),
   (AppColors.outBg, AppColors.outText),
   (AppColors.track, AppColors.inkSoft),
 ];
@@ -92,7 +92,7 @@ class TransaksiRow extends StatelessWidget {
                 children: [
                   Text(tx.judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
-                  Text(parts.join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text(parts.join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   if (tx.label != null || tx.milikTabungan) ...[
                     const SizedBox(height: 4),
                     Wrap(spacing: 6, runSpacing: 4, children: [
@@ -111,7 +111,7 @@ class TransaksiRow extends StatelessWidget {
                 if (tx.biayaAdmin > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text('admin ${thousands(tx.biayaAdmin)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    child: Text('admin ${thousands(tx.biayaAdmin)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ),
               ],
             ),

@@ -265,14 +265,14 @@ class _NotaFormState extends State<_NotaForm> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Hapus nota ini?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: Text(bayarSaya ? 'Transaksi pengeluaran ${rupiah(n.total)} ikut terhapus.' : 'Bagian tiap orang dan saran transfer dihitung ulang.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.out),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: const Text('Hapus'),
           ),
         ],
@@ -315,7 +315,7 @@ class _NotaFormState extends State<_NotaForm> {
                   ? const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2)))
                   : IconButton(
                       tooltip: 'Hapus nota',
-                      icon: const Icon(Icons.delete_outline_rounded, color: AppColors.out),
+                      icon: Icon(Icons.delete_outline_rounded, color: AppColors.out),
                       onPressed: _busy ? null : _hapus,
                     ),
             ),
@@ -397,13 +397,13 @@ class _NotaFormState extends State<_NotaForm> {
                         onChanged: (v) => _ubah(() => _kategoriId = v),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Kamu yang bayar: total nota tercatat sebagai pengeluaran dari akun ini.',
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ] else ...[
                       const SizedBox(height: 8),
-                      const Text('Dibayar teman: tidak ada transaksi di akunmu.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text('Dibayar teman: tidak ada transaksi di akunmu.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ],
                     const SizedBox(height: 22),
                     const OverlineLabel('Item'),
@@ -462,20 +462,20 @@ class _NotaFormState extends State<_NotaForm> {
                                   ],
                                 ),
                               ),
-                          const Divider(height: 18, color: AppColors.divider),
+                          Divider(height: 18, color: AppColors.divider),
                           _TotalRow('Total', h.total, besar: true),
                         ],
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text('Pajak, servis & diskon dibagi sebanding dengan pesanan tiap orang.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text('Pajak, servis & diskon dibagi sebanding dengan pesanan tiap orang.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ],
                 ),
               ),
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
@@ -506,7 +506,7 @@ class _ErrText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 6, bottom: 4),
-    child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.out)),
+    child: Text(text, style: TextStyle(fontSize: 12, color: AppColors.out)),
   );
 }
 
@@ -558,7 +558,7 @@ class _ItemCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Hapus item',
-                icon: const Icon(Icons.delete_outline_rounded, color: AppColors.muted),
+                icon: Icon(Icons.delete_outline_rounded, color: AppColors.muted),
                 onPressed: onHapus,
               ),
             ],
@@ -589,7 +589,7 @@ class _ItemCard extends StatelessWidget {
             padding: const EdgeInsets.only(right: 8),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Dipakai siapa?',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),

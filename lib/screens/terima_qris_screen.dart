@@ -186,7 +186,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.surfaceRaised,
         title: Text(t.lunas ? 'Hapus tagihan?' : 'Batalkan tagihan?', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         content: Text(t.lunas
             ? 'Pemasukan ${rupiah(t.nominal)} dari tagihan ini ikut terhapus.'
@@ -195,7 +195,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Kembali')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.out),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: Text(t.lunas ? 'Hapus' : 'Batalkan'),
           ),
         ],
@@ -252,7 +252,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
   }
 
   Widget _isi(TagihanQris? detail) {
-    if (_loading && _tagihan == null) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    if (_loading && _tagihan == null) return Center(child: CircularProgressIndicator(color: AppColors.primary));
     // Bills live on the server, so the screen needs the network.
     if (_tagihan == null) return ErrorState(message: errorMessage(_loadError ?? 'Gagal memuat.'), onRetry: _load);
     if (_qris == null) return _BelumAda(onAtur: _aturQris);
@@ -276,25 +276,25 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
           SakuCard(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Nominal yang diterima', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              Text('Nominal yang diterima', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
               const SizedBox(height: 4),
               TextField(
                 controller: _nominal,
                 keyboardType: TextInputType.number,
                 inputFormatters: [ThousandsFormatter()],
                 onChanged: (_) => setState(() => _hapusError('nominal')),
-                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink),
+                style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink),
                 cursorColor: AppColors.primary,
                 decoration: InputDecoration(
                   prefixText: 'Rp ',
-                  prefixStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted),
+                  prefixStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted),
                   hintText: '0',
-                  hintStyle: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppColors.borderStrong),
+                  hintStyle: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppColors.borderStrong),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   border: const UnderlineInputBorder(),
-                  enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border, width: 1.5)),
-                  focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
+                  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border, width: 1.5)),
+                  focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary, width: 2)),
                   filled: false,
                   errorText: _errors['nominal']?.first,
                 ),
@@ -399,7 +399,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
               ),
               if (t.keterangan.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(t.keterangan, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: AppColors.mintText)),
+                Text(t.keterangan, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.mintText)),
               ],
               const SizedBox(height: 16),
               if (t.lunas)
@@ -408,8 +408,8 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
                   child: Container(
                     width: 88,
                     height: 88,
-                    decoration: const BoxDecoration(color: AppColors.mintBright, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 52, color: AppColors.deep, semanticLabel: 'Sudah dibayar'),
+                    decoration: BoxDecoration(color: AppColors.mintBright, shape: BoxShape.circle),
+                    child: Icon(Icons.check_rounded, size: 52, color: AppColors.deep, semanticLabel: 'Sudah dibayar'),
                   ),
                 )
               else ...[
@@ -422,7 +422,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5)),
-                    child: const Text('QRIS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: AppColors.deep)),
+                    child: Text('QRIS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: AppColors.deep)),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
@@ -441,7 +441,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
           Text(
             'Dibuat ${tglSedang(t.tanggal)} · masuk ke ${t.akunNama} · ${t.kategoriNama}',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
           const SizedBox(height: 20),
           if (!t.lunas) ...[
@@ -453,7 +453,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
               Expanded(child: _AksiBtn(icon: Icons.close_rounded, label: 'Batalkan', danger: true, onPressed: _busy ? null : () => _hapus(t))),
             ]),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Cek dulu notifikasi pembayaran di aplikasi merchant sebelum menekan "Sudah dibayar".',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -481,7 +481,7 @@ class _JudulBagian extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10, left: 2, right: 2),
       child: Row(children: [
         Expanded(child: Text(judul, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
-        if (info != null) Text(info!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+        if (info != null) Text(info!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
       ]),
     );
   }
@@ -514,15 +514,15 @@ class _TagihanRow extends StatelessWidget {
                 [tglPendek(t.tanggal), if (t.keterangan.isNotEmpty) t.keterangan].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ]),
           ),
           const SizedBox(width: 8),
           t.lunas
-              ? const Pill('Sudah dibayar', bg: AppColors.inBg, fg: AppColors.primaryDark)
-              : const Pill('Menunggu', bg: AppColors.warnBg, fg: AppColors.warnText),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+              ? Pill('Sudah dibayar', bg: AppColors.inBg, fg: AppColors.primaryDark)
+              : Pill('Menunggu', bg: AppColors.warnBg, fg: AppColors.warnText),
+          Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
         ]),
       ),
     );
@@ -541,11 +541,11 @@ class _MerchantStrip extends StatelessWidget {
     return SakuCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       child: Row(children: [
-        const IconTile(icon: Icons.storefront_rounded, bg: AppColors.inBg, fg: AppColors.primary),
+        IconTile(icon: Icons.storefront_rounded, bg: AppColors.inBg, fg: AppColors.primary),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Diterima ke QRIS', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('Diterima ke QRIS', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             Text(
               [qris.merchant.isEmpty ? 'Merchant' : qris.merchant, if (qris.kota.isNotEmpty) qris.kota].join(' · '),
               maxLines: 1,
@@ -654,7 +654,7 @@ class _LunasSheetState extends State<_LunasSheet> {
       const Text('Sudah dibayar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       const SizedBox(height: 6),
       Text('Catat ${rupiah(t.nominal)} sebagai pemasukan ke ${t.akunNama} · ${t.kategoriNama}.',
-          style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.4)),
+          style: TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.4)),
       const SizedBox(height: 14),
       SakuCard(
         padding: EdgeInsets.zero,

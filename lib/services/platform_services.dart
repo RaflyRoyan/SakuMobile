@@ -71,7 +71,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
     importance: Importance.high,
     priority: Priority.high,
     icon: 'ic_notif',
-    color: Color(0xFF0E6B47),
+    color: Color(0xFF2563EB),
   );
 
   @override

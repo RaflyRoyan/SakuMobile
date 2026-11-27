@@ -14,6 +14,10 @@ import '../widgets/common.dart';
 import 'qris.dart';
 import 'split_hitung.dart';
 
+/// The share card is an image sent to chats: always the light palette,
+/// whatever theme the app is in.
+const _c = SakuPalette.light;
+
 /// Logical width of the shareable card; rendered at 3× (≈1080 px).
 const lebarKartu = 360.0;
 
@@ -66,14 +70,14 @@ class _KartuFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: lebarKartu,
-      decoration: const BoxDecoration(color: AppColors.surface),
+      decoration: BoxDecoration(color: _c.surface),
       child: DefaultTextStyle(
-        style: const TextStyle(color: AppColors.ink, fontSize: 13, height: 1.35, fontFeatures: AppTheme.tabular),
+        style: TextStyle(color: _c.ink, fontSize: 13, height: 1.35, fontFeatures: AppTheme.tabular),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(height: 6, color: AppColors.primary),
+            Container(height: 6, color: _c.primary),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
@@ -85,29 +89,29 @@ class _KartuFrame extends StatelessWidget {
   }
 }
 
-Widget _garis() => const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, thickness: 1, color: AppColors.border));
+Widget _garis() => Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, thickness: 1, color: _c.border));
 
 List<Widget> _bagianQr(QrisTersimpan? qris, int nominal) => qris == null
     ? [
         Container(
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
-          decoration: BoxDecoration(color: AppColors.inBg, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: _c.inBg, borderRadius: BorderRadius.circular(12)),
           child: const Text('Transfer sesuai total di atas', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 14),
-        const Text('Terima kasih!', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text('Terima kasih!', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: _c.muted)),
       ]
     : [
         Center(child: QrisBox(data: qrisDinamis(qris.payload, nominal))),
         const SizedBox(height: 10),
         Text('QRIS · ${qris.merchant}', textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
-        const Text('Nominal sudah terisi otomatis.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text('Nominal sudah terisi otomatis.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: _c.muted)),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Simpan gambar ini, lalu bayar lewat Scan QR → Galeri di aplikasi e-wallet.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 11, color: AppColors.muted),
+          style: TextStyle(fontSize: 11, color: _c.muted),
         ),
       ];
 
@@ -126,9 +130,9 @@ class KartuSplit extends StatelessWidget {
     return _KartuFrame(children: [
       Text(split.nama, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       const SizedBox(height: 2),
-      Text(tgl == null ? split.tanggal : tglPanjang(tgl), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text(tgl == null ? split.tanggal : tglPanjang(tgl), style: TextStyle(fontSize: 12, color: _c.muted)),
       const SizedBox(height: 16),
-      Text('Tagihan untuk ${r.peserta.nama}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+      Text('Tagihan untuk ${r.peserta.nama}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _c.primary)),
       _garis(),
       for (final it in r.items)
         Padding(
@@ -143,14 +147,14 @@ class KartuSplit extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
-            const Expanded(child: Text('Pajak, servis & diskon', style: TextStyle(color: AppColors.muted))),
-            Text(rupiah(r.selisih), style: const TextStyle(color: AppColors.muted)),
+            Expanded(child: Text('Pajak, servis & diskon', style: TextStyle(color: _c.muted))),
+            Text(rupiah(r.selisih), style: TextStyle(color: _c.muted)),
           ]),
         ),
       _garis(),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
         const Expanded(child: Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-        Text(rupiah(r.peserta.nominal), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primary)),
+        Text(rupiah(r.peserta.nominal), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _c.primary)),
       ]),
       const SizedBox(height: 18),
       ..._bagianQr(qris, r.peserta.nominal),
@@ -169,12 +173,12 @@ class KartuQris extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _KartuFrame(children: [
-      const Text('Bayar dengan QRIS', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+      Text('Bayar dengan QRIS', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _c.primary)),
       const SizedBox(height: 6),
       Text(rupiah(nominal), textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
       if (keterangan.isNotEmpty) ...[
         const SizedBox(height: 2),
-        Text(keterangan, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(keterangan, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: _c.muted)),
       ],
       const SizedBox(height: 16),
       ..._bagianQr(qris, nominal),
@@ -234,7 +238,7 @@ class _KartuSheetState extends State<_KartuSheet> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(border: Border.all(color: _c.border), borderRadius: BorderRadius.circular(4)),
                     child: RepaintBoundary(key: _key, child: widget.kartu),
                   ),
                 ),

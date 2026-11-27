@@ -83,9 +83,9 @@ Future<T?> pickOne<T>(BuildContext context, {required String title, required Lis
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: AppColors.surfaceRaised,
     barrierColor: AppColors.scrim,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (ctx) {
       final rows = <Widget>[];
       String? lastGroup;
@@ -94,15 +94,15 @@ Future<T?> pickOne<T>(BuildContext context, {required String title, required Lis
           lastGroup = o.group;
           rows.add(Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-            child: Text(o.group!.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.5)),
+            child: Text(o.group!.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.5)),
           ));
         }
         final on = o.value == selected;
         rows.add(ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 20),
           title: Text(o.label, style: TextStyle(fontSize: 15, fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
-          subtitle: o.subtitle == null ? null : Text(o.subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-          trailing: on ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+          subtitle: o.subtitle == null ? null : Text(o.subtitle!, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          trailing: on ? Icon(Icons.check_rounded, color: AppColors.accent) : null,
           onTap: () => Navigator.pop(ctx, o.value),
         ));
       }
@@ -120,7 +120,7 @@ Future<T?> pickOne<T>(BuildContext context, {required String title, required Lis
                 child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               ),
               if (options.isEmpty)
-                const Padding(padding: EdgeInsets.all(20), child: Text('Tidak ada pilihan.', style: TextStyle(color: AppColors.muted))),
+                Padding(padding: const EdgeInsets.all(20), child: Text('Tidak ada pilihan.', style: TextStyle(color: AppColors.muted))),
               Flexible(child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 12), children: rows)),
             ],
           ),
@@ -164,13 +164,13 @@ class SelectRow extends StatelessWidget {
           label: label,
           value: value ?? hint,
           valueWeight: value == null ? FontWeight.w500 : FontWeight.w600,
-          trailing: trailing ?? (onTap == null ? null : const Icon(Icons.expand_more_rounded, size: 20, color: AppColors.muted)),
+          trailing: trailing ?? (onTap == null ? null : Icon(Icons.expand_more_rounded, size: 20, color: AppColors.muted)),
           onTap: onTap,
         ),
         if (error != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(124, 0, 16, 10),
-            child: Text(error!, style: const TextStyle(fontSize: 12, color: AppColors.out)),
+            child: Text(error!, style: TextStyle(fontSize: 12, color: AppColors.out)),
           ),
       ],
     );

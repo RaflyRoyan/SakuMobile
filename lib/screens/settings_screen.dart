@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../app.dart';
+import '../services/app_prefs.dart';
 import '../services/platform_services.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
@@ -59,7 +60,7 @@ class SettingsScreen extends StatelessWidget {
                             width: 52,
                             height: 52,
                             alignment: Alignment.center,
-                            decoration: const BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
                             child: Text(user?.inisial ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
                           ),
                           const SizedBox(width: 12),
@@ -67,7 +68,7 @@ class SettingsScreen extends StatelessWidget {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(user?.nama ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                               const SizedBox(height: 2),
-                              Text('@${user?.username ?? ''} · ${user?.isAdmin == true ? 'Admin' : 'Pengguna'}', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                              Text('@${user?.username ?? ''} · ${user?.isAdmin == true ? 'Admin' : 'Pengguna'}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
                             ]),
                           ),
                           OutlineBtn('Ubah', height: 36, radius: 10, onPressed: () => showSakuSheet<void>(context, builder: (_) => const _ProfilSheet())),
@@ -78,7 +79,7 @@ class SettingsScreen extends StatelessWidget {
                       SakuCard(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Text('Akun yang tampil di transaksi, urut sesuai pilihanmu.', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                          Text('Akun yang tampil di transaksi, urut sesuai pilihanmu.', style: TextStyle(fontSize: 13, color: AppColors.muted)),
                           const SizedBox(height: 10),
                           Wrap(spacing: 6, runSpacing: 6, children: [
                             for (final (i, a) in dipilih.indexed) _AccChip('${i + 1} · ${a.nama}'),
@@ -146,7 +147,7 @@ class SettingsScreen extends StatelessWidget {
                         ]),
                       ),
                       const SizedBox(height: 20),
-                      const Text('Saku · data tersimpan di Google Sheets', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text('Saku · data tersimpan di Google Sheets', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ],
                   );
                 },
@@ -317,8 +318,8 @@ class _AccountPickerScreenState extends State<AccountPickerScreen> {
       body: SafeArea(
         child: Column(children: [
           const SubPageHeader(title: 'Akun saya'),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             child: Text('Centang akun yang kamu pakai, tahan dan geser untuk mengatur urutan. Akun yang masih bersaldo tidak bisa dilepas.',
                 style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
           ),
@@ -345,12 +346,12 @@ class _AccountPickerScreenState extends State<AccountPickerScreen> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(a.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                          Text('${jenisAkunLabel(a.jenis)}${a.saldo != null ? ' · ${rupiah(a.saldo!)}' : ''}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                          Text('${jenisAkunLabel(a.jenis)}${a.saldo != null ? ' · ${rupiah(a.saldo!)}' : ''}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       ReorderableDragStartListener(
                         index: i,
-                        child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.drag_handle_rounded, color: AppColors.muted)),
+                        child: Padding(padding: const EdgeInsets.all(8), child: Icon(Icons.drag_handle_rounded, color: AppColors.muted)),
                       ),
                     ]),
                   ),
@@ -380,7 +381,7 @@ class PeriodListScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                if (periode.isEmpty) const Text('Belum ada periode.', style: TextStyle(color: AppColors.muted)),
+                if (periode.isEmpty) Text('Belum ada periode.', style: TextStyle(color: AppColors.muted)),
                 if (periode.isNotEmpty)
                   SakuCard(
                     padding: EdgeInsets.zero,
@@ -389,8 +390,8 @@ class PeriodListScreen extends StatelessWidget {
                         ListTile(
                           title: Text(p.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           subtitle: Text('${tglSedang(p.tanggalMulai)} – ${p.tanggalSelesai == null ? 'sekarang' : tglSedang(p.tanggalSelesai!)}',
-                              style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                          trailing: p.aktif ? const Pill('Aktif', bg: AppColors.inBg, fg: AppColors.primaryDark) : const Pill('Ditutup'),
+                              style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                          trailing: p.aktif ? Pill('Aktif', bg: AppColors.inBg, fg: AppColors.primaryDark) : const Pill('Ditutup'),
                         ),
                     ]),
                   ),
@@ -436,7 +437,7 @@ class CategoryListScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                const Text('Kategori dipakai bersama semua pengguna. Admin menambah atau mengubahnya lewat versi web.',
+                Text('Kategori dipakai bersama semua pengguna. Admin menambah atau mengubahnya lewat versi web.',
                     style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
                 const SizedBox(height: 16),
                 for (final e in keluar.entries) group('Pengeluaran · ${e.key}', e.value),
@@ -492,8 +493,8 @@ class _MenuItem extends StatelessWidget {
             IconTile(icon: icon, bg: danger ? AppColors.outBg : AppColors.background, fg: danger ? AppColors.out : AppColors.primary, size: 34, radius: 10),
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg))),
-            if (value != null) Text(value!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-            if (!danger) ...[const SizedBox(width: 6), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.muted)],
+            if (value != null) Text(value!, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            if (!danger) ...[const SizedBox(width: 6), Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.muted)],
           ]),
         ),
       ),
@@ -501,7 +502,7 @@ class _MenuItem extends StatelessWidget {
   }
 }
 
-/// Per-device switches: subscription notifications and app lock.
+/// Per-device settings: theme, subscription notifications and app lock.
 class _DeviceSettings extends StatefulWidget {
   const _DeviceSettings();
 
@@ -559,6 +560,24 @@ class _DeviceSettingsState extends State<_DeviceSettings> {
     return SakuCard(
       padding: EdgeInsets.zero,
       child: DividedColumn(children: [
+        ValueListenableBuilder<TemaApp>(
+          valueListenable: context.session.tema,
+          builder: (context, tema, _) => _MenuItem(
+            icon: Icons.contrast_rounded,
+            label: 'Tema',
+            value: tema.label,
+            onTap: () async {
+              final session = context.session;
+              final t = await pickOne<TemaApp>(
+                context,
+                title: 'Tema',
+                selected: tema,
+                options: [for (final t in TemaApp.values) PickOption(t, t.label)],
+              );
+              if (t != null) await session.setTema(t);
+            },
+          ),
+        ),
         if (s.pengingat.didukung)
           _SwitchItem(
             icon: Icons.notifications_active_outlined,
@@ -602,7 +621,7 @@ class _SwitchItem extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(hint, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted)),
+                Text(hint, style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(width: 8),

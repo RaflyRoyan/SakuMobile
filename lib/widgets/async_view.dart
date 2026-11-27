@@ -59,7 +59,7 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
   @override
   Widget build(BuildContext context) {
     if (_data == null && _loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (_data == null && _error != null) {
       return ErrorState(message: errorMessage(_error!), onRetry: _reload);
@@ -88,9 +88,9 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.muted),
+            Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: AppColors.inkSoft)),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.inkSoft)),
             const SizedBox(height: 16),
             OutlineBtn('Coba lagi', onPressed: onRetry),
           ],
@@ -120,7 +120,7 @@ class EmptyState extends StatelessWidget {
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           if (message != null) ...[
             const SizedBox(height: 6),
-            Text(message!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.muted, height: 1.45)),
+            Text(message!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.45)),
           ],
           if (action != null) ...[
             const SizedBox(height: 16),
@@ -139,7 +139,7 @@ void showToast(BuildContext context, String message, {bool error = false}) {
     ..showSnackBar(SnackBar(
       content: Text(message),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: error ? AppColors.outText : AppColors.deep,
+      backgroundColor: error ? AppColors.danger : AppColors.deep,
     ));
 }
 
@@ -149,7 +149,7 @@ Future<void> showPeringatan(BuildContext context, List<String> peringatan) async
   await showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceRaised,
       title: const Text('Tersimpan, dengan peringatan', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
