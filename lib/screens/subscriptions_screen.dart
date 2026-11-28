@@ -73,20 +73,24 @@ class SubscriptionsScreen extends StatelessWidget {
                             onAction: () => _openForm(context),
                           )
                         else ...[
-                          SakuCard(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            child: Row(children: [
+                          HeroCard(
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('Tagihan ${namaBulan(bulanIni).split(' ').first}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                                  const SizedBox(height: 2),
-                                  Text(rupiah(total), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                                  Text('Tagihan ${namaBulan(bulanIni).split(' ').first}', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
+                                  const SizedBox(height: 4),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(rupiah(total), style: AppTheme.num(fontSize: 32, fontWeight: FontWeight.w700, color: Colors.white)),
+                                  ),
                                 ]),
                               ),
+                              const SizedBox(width: 12),
                               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                Text('$paid dibayar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.accent)),
+                                Text('$paid dibayar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.mintBright)),
                                 const SizedBox(height: 2),
-                                Text('$pending menunggu', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                                Text('$pending menunggu', style: TextStyle(fontSize: 12, color: AppColors.mintText)),
                               ]),
                             ]),
                           ),
@@ -138,7 +142,7 @@ class _SubscriptionCard extends StatelessWidget {
                 _ => ('${p.sisaHari} hari lagi', AppColors.transferBg, AppColors.transfer),
               }
             : switch (b.status) {
-                'dibayar' => ('Dibayar', AppColors.inBg, AppColors.primaryDark),
+                'dibayar' => ('Dibayar', AppColors.inBg, AppColors.masuk),
                 'dilewati' => ('Dilewati', AppColors.background, AppColors.inkSoft),
                 _ => ('Belum', AppColors.background, AppColors.inkSoft),
               };
@@ -159,9 +163,9 @@ class _SubscriptionCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 48,
-                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.transferBg, borderRadius: BorderRadius.circular(16)),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text('${parseYmd(jatuhTempo)?.day ?? b.tglJatuhTempo}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1)),
+                  Text('${parseYmd(jatuhTempo)?.day ?? b.tglJatuhTempo}', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700, height: 1, color: AppColors.accent)),
                   const SizedBox(height: 3),
                   Text(bulanSingkat(jatuhTempo), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.muted)),
                 ]),
@@ -169,7 +173,7 @@ class _SubscriptionCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(b.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  Text(b.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text('${b.akunNama} · ${b.kategoriNama} · H-${b.ingatkanHMin}${b.selesai != null ? ' · s.d. ${namaBulan(b.selesai!)}' : ''}',
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -177,7 +181,7 @@ class _SubscriptionCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(rupiah(b.nominal), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text(rupiah(b.nominal), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Pill(label, bg: bg, fg: fg),
               ]),

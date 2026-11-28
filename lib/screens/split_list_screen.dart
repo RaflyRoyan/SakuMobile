@@ -82,7 +82,7 @@ class SplitListScreen extends StatelessWidget {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Split baru', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: const Text('Split baru'),
       ),
     );
   }
@@ -104,7 +104,7 @@ class _Ringkasan extends StatelessWidget {
     Widget stat(String label, String value) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.mintText)),
               const SizedBox(height: 4),
@@ -113,9 +113,7 @@ class _Ringkasan extends StatelessWidget {
           ),
         );
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
+    return HeroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Belum kembali ke kamu', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
         const SizedBox(height: 4),
@@ -126,7 +124,7 @@ class _Ringkasan extends StatelessWidget {
             rupiah(piutang),
             style: TextStyle(
               fontSize: 30,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.6,
               color: piutang > 0 ? Colors.white : AppColors.mintBright,
             ),
@@ -176,7 +174,7 @@ class _SplitCard extends StatelessWidget {
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(tgl.first,
-                style: TextStyle(fontSize: 17, height: 1.1, fontWeight: FontWeight.w800, color: lunas ? AppColors.primary : AppColors.warnStrong)),
+                style: TextStyle(fontSize: 17, height: 1.1, fontWeight: FontWeight.w700, color: lunas ? AppColors.primary : AppColors.warnStrong)),
             if (tgl.length > 1)
               Text(tgl[1], style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: lunas ? AppColors.primary : AppColors.warnStrong)),
           ]),

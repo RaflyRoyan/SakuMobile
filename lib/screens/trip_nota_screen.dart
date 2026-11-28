@@ -266,7 +266,7 @@ class _NotaFormState extends State<_NotaForm> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceRaised,
-        title: const Text('Hapus nota ini?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: Text('Hapus nota ini?', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700)),
         content: Text(bayarSaya ? 'Transaksi pengeluaran ${rupiah(n.total)} ikut terhapus.' : 'Bagian tiap orang dan saran transfer dihitung ulang.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
@@ -359,10 +359,10 @@ class _NotaFormState extends State<_NotaForm> {
                             label: Text(p.saya ? '${p.nama} (kamu)' : p.nama),
                             selected: _pembayarId == p.id,
                             showCheckmark: false,
-                            selectedColor: AppColors.mint,
+                            selectedColor: AppColors.primary,
                             backgroundColor: AppColors.surface,
                             side: BorderSide(color: _pembayarId == p.id ? AppColors.primary : AppColors.borderStrong),
-                            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _pembayarId == p.id ? AppColors.deep : AppColors.inkSoft),
+                            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _pembayarId == p.id ? AppColors.onPrimary : AppColors.inkSoft),
                             onSelected: (_) => _ubah(() => _pembayarId = p.id),
                           ),
                       ],
@@ -458,7 +458,7 @@ class _NotaFormState extends State<_NotaForm> {
                                         style: const TextStyle(fontSize: 14),
                                       ),
                                     ),
-                                    Text(rupiah(h.bagian[p.id]!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                                    Text(rupiah(h.bagian[p.id]!), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
                                   ],
                                 ),
                               ),
@@ -611,10 +611,10 @@ class _ItemCard extends StatelessWidget {
                   label: Text(p.nama),
                   selected: item.peserta.contains(p.id),
                   showCheckmark: false,
-                  selectedColor: AppColors.mint,
+                  selectedColor: AppColors.primary,
                   backgroundColor: AppColors.surface,
                   side: BorderSide(color: item.peserta.contains(p.id) ? AppColors.primary : AppColors.borderStrong),
-                  labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: item.peserta.contains(p.id) ? AppColors.deep : AppColors.inkSoft),
+                  labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: item.peserta.contains(p.id) ? AppColors.onPrimary : AppColors.inkSoft),
                   onSelected: (on) {
                     on ? item.peserta.add(p.id) : item.peserta.remove(p.id);
                     onChanged();
@@ -703,7 +703,7 @@ class _TotalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: besar ? 17 : 13, fontWeight: besar ? FontWeight.w800 : FontWeight.w500, color: besar ? AppColors.ink : AppColors.muted);
+    final style = TextStyle(fontSize: besar ? 17 : 13, fontWeight: besar ? FontWeight.w700 : FontWeight.w500, color: besar ? AppColors.ink : AppColors.muted);
     return Row(
       children: [
         Expanded(child: Text(label, style: style)),

@@ -142,7 +142,7 @@ class _CloseFormState extends State<_CloseForm> {
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(p == null ? 'Mulai periode pertama?' : 'Tutup ${p.periode.nama}?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(p == null ? 'Mulai periode pertama?' : 'Tutup ${p.periode.nama}?', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Text(
             p == null
@@ -382,11 +382,11 @@ class _Step extends StatelessWidget {
           width: 24,
           height: 24,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
-          child: Text('$n', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+          decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          child: Text('$n', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.onPrimary)),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+        Expanded(child: Text(title, style: AppTheme.num(fontSize: 16, fontWeight: FontWeight.w600))),
       ]),
     );
   }
@@ -404,7 +404,7 @@ class _Total extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
       child: Row(children: [
         Expanded(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted))),
-        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
       ]),
     );
   }

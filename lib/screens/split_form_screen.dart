@@ -561,10 +561,10 @@ class _SplitWizardState extends State<_SplitWizard> {
                   label: Text(p.nama),
                   selected: it.peserta.contains(pi),
                   showCheckmark: false,
-                  selectedColor: AppColors.mint,
+                  selectedColor: AppColors.primary,
                   backgroundColor: AppColors.surface,
                   side: BorderSide(color: it.peserta.contains(pi) ? AppColors.primary : AppColors.borderStrong),
-                  labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: it.peserta.contains(pi) ? AppColors.deep : AppColors.inkSoft),
+                  labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: it.peserta.contains(pi) ? AppColors.onPrimary : AppColors.inkSoft),
                   onSelected: (on) => _ubah(() => on ? it.peserta.add(pi) : it.peserta.remove(pi)),
                 ),
             ]),
@@ -650,7 +650,7 @@ class _PilihanStruk extends StatelessWidget {
     return SakuCard(
       onTap: onTap,
       child: Row(children: [
-        IconTile(icon: icon, bg: AppColors.inBg, fg: AppColors.primary),
+        IconTile(icon: icon, bg: AppColors.transferBg, fg: AppColors.accent),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -761,7 +761,7 @@ class _TotalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: besar ? 17 : 13, fontWeight: besar ? FontWeight.w800 : FontWeight.w500, color: besar ? AppColors.ink : AppColors.muted);
+    final style = TextStyle(fontSize: besar ? 17 : 13, fontWeight: besar ? FontWeight.w700 : FontWeight.w500, color: besar ? AppColors.ink : AppColors.muted);
     return Row(children: [Expanded(child: Text(label, style: style)), Text(rupiah(nominal), style: style)]);
   }
 }
@@ -782,7 +782,7 @@ class _BagianCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(children: [
               Expanded(child: Text(p.saya ? '${p.nama} (bagianmu)' : p.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))),
-              Text(rupiah(i < nominal.length ? nominal[i] : 0), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(rupiah(i < nominal.length ? nominal[i] : 0), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
             ]),
           ),
         Divider(height: 18, color: AppColors.divider),

@@ -15,6 +15,7 @@ import '../widgets/async_view.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/kategori_picker.dart';
+import '../widgets/qris_metode.dart';
 
 /// Terima QRIS: tagihan QRIS tersimpan di server. Mode daftar (form + daftar
 /// tagihan) dan mode detail (QR bernominal, tandai dibayar, bagikan, batal).
@@ -187,7 +188,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceRaised,
-        title: Text(t.lunas ? 'Hapus tagihan?' : 'Batalkan tagihan?', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: Text(t.lunas ? 'Hapus tagihan?' : 'Batalkan tagihan?', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700)),
         content: Text(t.lunas
             ? 'Pemasukan ${rupiah(t.nominal)} dari tagihan ini ikut terhapus.'
             : 'QRIS yang sudah dibagikan tetap bisa di-scan, tapi tidak tercatat lagi di sini.'),
@@ -271,10 +272,13 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          const MetodeQrisPicker(),
+          const SizedBox(height: 12),
           _MerchantStrip(qris: q, onGanti: _aturQris),
           const SizedBox(height: 16),
           SakuCard(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            radius: 28,
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('Nominal yang diterima', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
               const SizedBox(height: 4),
@@ -283,13 +287,13 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [ThousandsFormatter()],
                 onChanged: (_) => setState(() => _hapusError('nominal')),
-                style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink),
+                style: AppTheme.num(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.ink),
                 cursorColor: AppColors.primary,
                 decoration: InputDecoration(
                   prefixText: 'Rp ',
-                  prefixStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted),
+                  prefixStyle: AppTheme.num(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted),
                   hintText: '0',
-                  hintStyle: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppColors.borderStrong),
+                  hintStyle: AppTheme.num(fontSize: 34, fontWeight: FontWeight.w700, color: AppColors.borderStrong),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   border: const UnderlineInputBorder(),
@@ -386,16 +390,15 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          Container(
+          HeroCard(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
-            decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(24)),
             child: Column(children: [
               Text(t.lunas ? 'Sudah dibayar' : 'Scan untuk membayar',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.lunas ? AppColors.mintBright : AppColors.mintText)),
               const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(rupiah(t.nominal), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
+                child: Text(rupiah(t.nominal), style: AppTheme.num(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Colors.white)),
               ),
               if (t.keterangan.isNotEmpty) ...[
                 const SizedBox(height: 2),
@@ -422,7 +425,7 @@ class _TerimaQrisScreenState extends State<TerimaQrisScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5)),
-                    child: Text('QRIS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: AppColors.deep)),
+                    child: Text('QRIS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppColors.deep)),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
@@ -480,7 +483,7 @@ class _JudulBagian extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, left: 2, right: 2),
       child: Row(children: [
-        Expanded(child: Text(judul, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+        Expanded(child: Text(judul, style: AppTheme.num(fontSize: 16, fontWeight: FontWeight.w600))),
         if (info != null) Text(info!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
       ]),
     );
@@ -503,12 +506,12 @@ class _TagihanRow extends StatelessWidget {
           IconTile(
             icon: t.lunas ? Icons.check_rounded : Icons.qr_code_2_rounded,
             bg: t.lunas ? AppColors.inBg : AppColors.warnBg,
-            fg: t.lunas ? AppColors.primary : AppColors.warnStrong,
+            fg: t.lunas ? AppColors.masuk : AppColors.warnStrong,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(rupiah(t.nominal), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text(rupiah(t.nominal), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
               const SizedBox(height: 1),
               Text(
                 [tglPendek(t.tanggal), if (t.keterangan.isNotEmpty) t.keterangan].join(' · '),
@@ -520,7 +523,7 @@ class _TagihanRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           t.lunas
-              ? Pill('Sudah dibayar', bg: AppColors.inBg, fg: AppColors.primaryDark)
+              ? Pill('Sudah dibayar', bg: AppColors.inBg, fg: AppColors.masuk)
               : Pill('Menunggu', bg: AppColors.warnBg, fg: AppColors.warnText),
           Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
         ]),
@@ -541,7 +544,7 @@ class _MerchantStrip extends StatelessWidget {
     return SakuCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       child: Row(children: [
-        IconTile(icon: Icons.storefront_rounded, bg: AppColors.inBg, fg: AppColors.primary),
+        IconTile(icon: Icons.storefront_rounded, bg: AppColors.transferBg, fg: AppColors.accent),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -556,7 +559,7 @@ class _MerchantStrip extends StatelessWidget {
         ),
         TextButton(
           onPressed: onGanti,
-          style: TextButton.styleFrom(foregroundColor: AppColors.primary, textStyle: const TextStyle(fontWeight: FontWeight.w700)),
+          style: TextButton.styleFrom(foregroundColor: AppColors.accent, textStyle: const TextStyle(fontWeight: FontWeight.w700)),
           child: const Text('Ganti'),
         ),
       ]),
@@ -575,14 +578,14 @@ class _Cepat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: on ? AppColors.primary : AppColors.background,
+      color: on ? AppColors.primary : AppColors.surface,
       shape: StadiumBorder(side: BorderSide(color: on ? AppColors.primary : AppColors.border)),
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? Colors.white : AppColors.inkSoft)),
+          child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? AppColors.onPrimary : AppColors.inkSoft)),
         ),
       ),
     );
@@ -608,8 +611,8 @@ class _AksiBtn extends StatelessWidget {
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         side: BorderSide(color: danger ? AppColors.out.withValues(alpha: 0.4) : AppColors.borderStrong),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -651,7 +654,7 @@ class _LunasSheetState extends State<_LunasSheet> {
   Widget build(BuildContext context) {
     final t = widget.tagihan;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Sudah dibayar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      Text('Sudah dibayar', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
       const SizedBox(height: 6),
       Text('Catat ${rupiah(t.nominal)} sebagai pemasukan ke ${t.akunNama} · ${t.kategoriNama}.',
           style: TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.4)),

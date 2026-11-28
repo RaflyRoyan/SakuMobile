@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/async_view.dart';
 import '../widgets/common.dart';
@@ -41,8 +42,8 @@ class UsersScreen extends StatelessWidget {
                         ListTile(
                           onTap: () => showSakuSheet<void>(context, builder: (_) => _UserSheet(existing: u, isSelf: u.id == me?.id)),
                           leading: CircleAvatar(
-                            backgroundColor: u.aktif ? AppColors.deep : AppColors.track,
-                            child: Text(u.inisial, style: TextStyle(color: u.aktif ? Colors.white : AppColors.muted, fontWeight: FontWeight.w700, fontSize: 13)),
+                            backgroundColor: u.aktif ? AppColors.transferBg : AppColors.track,
+                            child: Text(u.inisial, style: TextStyle(color: u.aktif ? AppColors.accent : AppColors.muted, fontWeight: FontWeight.w700, fontSize: 13)),
                           ),
                           title: Text(u.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           subtitle: Text(
@@ -124,7 +125,7 @@ class _UserSheetState extends State<_UserSheet> {
     final u = widget.existing;
     final api = context.api;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(u == null ? 'Tambah pengguna' : 'Ubah ${u.nama}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      Text(u == null ? 'Tambah pengguna' : 'Ubah ${u.nama}', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
       const SizedBox(height: 16),
       LabeledField(label: 'Nama', child: TextField(controller: _nama, textCapitalization: TextCapitalization.words, decoration: InputDecoration(errorText: _errors['nama']?.first))),
       if (u == null) ...[

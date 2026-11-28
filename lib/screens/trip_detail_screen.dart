@@ -87,7 +87,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceRaised,
-        title: const Text('Hapus trip ini?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: Text('Hapus trip ini?', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700)),
         content: const Text('Semua nota, pelunasan, dan transaksi yang dibuat trip ini ikut terhapus.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
@@ -291,9 +291,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tgl = parseYmd(t.tanggal);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
+    return HeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -308,7 +306,7 @@ class _Hero extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             t.nama,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2),
+            style: AppTheme.num(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2),
           ),
           const SizedBox(height: 2),
           FittedBox(
@@ -316,7 +314,7 @@ class _Hero extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               rupiah(t.total),
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white),
+              style: AppTheme.num(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Colors.white),
             ),
           ),
           const SizedBox(height: 4),
@@ -491,7 +489,7 @@ class _NotaRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(rupiah(n.total), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            Text(rupiah(n.total), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
             Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
           ],
         ),

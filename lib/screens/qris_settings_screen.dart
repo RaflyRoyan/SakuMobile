@@ -5,10 +5,12 @@ import '../api/models.dart';
 import '../split/qris.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/common.dart';
+import '../widgets/qris_metode.dart';
 
-/// Pengaturan → QRIS untuk tagihan: upload gambar QRIS merchant, simpan ke server.
+/// Pengaturan → Pembayaran QRIS (metode + QRIS GoPay merchant): upload gambar QRIS merchant, simpan ke server.
 class QrisSettingsScreen extends StatefulWidget {
   const QrisSettingsScreen({super.key});
 
@@ -108,11 +110,11 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceRaised,
-        title: const Text('Hapus QRIS?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: Text('Hapus QRIS?', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700)),
         content: const Text('Kartu tagihan berikutnya dibuat tanpa QR sampai kamu upload lagi.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: AppColors.out), child: const Text('Hapus')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: AppColors.danger), child: const Text('Hapus')),
         ],
       ),
     );
@@ -124,7 +126,7 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          const SubPageHeader(title: 'QRIS untuk tagihan'),
+          const SubPageHeader(title: 'Pembayaran QRIS'),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
@@ -133,6 +135,25 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                         children: [
+                          const OverlineLabel('Metode'),
+                          SakuCard(
+                            padding: EdgeInsets.zero,
+                            child: DividedColumn(children: [
+                              for (final m in MetodeQris.values)
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                  leading: IconTile(icon: m.icon, bg: m.tersedia ? AppColors.inBg : AppColors.transferBg, fg: m.tersedia ? AppColors.masuk : AppColors.accent),
+                                  title: Text(m.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                                  subtitle: Text(m.info, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                                  trailing: m.tersedia
+                                      ? Pill('Aktif', bg: AppColors.inBg, fg: AppColors.masuk)
+                                      : Pill('Dalam pengembangan', bg: AppColors.warnBg, fg: AppColors.warnText),
+                                  onTap: m.tersedia ? null : () => showMidtransSegera(context),
+                                ),
+                            ]),
+                          ),
+                          const SizedBox(height: 24),
+                          const OverlineLabel('QRIS GoPay merchant'),
                           InfoNote(
                             icon: Icons.info_outline_rounded,
                             bg: AppColors.transferBg,
@@ -192,12 +213,12 @@ class _MerchantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SakuCard(
       child: Row(children: [
-        IconTile(icon: Icons.storefront_rounded, bg: baru ? AppColors.warnBg : AppColors.inBg, fg: baru ? AppColors.warnStrong : AppColors.primary),
+        IconTile(icon: Icons.storefront_rounded, bg: baru ? AppColors.warnBg : AppColors.inBg, fg: baru ? AppColors.warnStrong : AppColors.masuk),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(judul, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            Text(merchant.isEmpty ? '(tanpa nama merchant)' : merchant, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(merchant.isEmpty ? '(tanpa nama merchant)' : merchant, style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w600)),
             if (kota.isNotEmpty) Text(kota, style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ]),
         ),

@@ -74,11 +74,11 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceRaised,
-        title: const Text('Hapus split bill ini?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: Text('Hapus split bill ini?', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700)),
         content: Text('Transaksi pengeluaran ${rupiah(s.total)} dan semua pemasukan dari teman yang sudah bayar ikut terhapus.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: AppColors.out), child: const Text('Hapus')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: AppColors.danger), child: const Text('Hapus')),
         ],
       ),
     );
@@ -208,8 +208,8 @@ class _SplitDetailScreenState extends State<SplitDetailScreen> {
               if (s.diskon > 0) _Baris('Diskon', -s.diskon, color: AppColors.masuk),
               const SizedBox(height: 8),
               Row(children: [
-                const Expanded(child: Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-                Text(rupiah(s.total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const Expanded(child: Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                Text(rupiah(s.total), style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
               ]),
             ]),
           ),
@@ -255,7 +255,7 @@ class _Hero extends StatelessWidget {
     Widget stat(String label, String value, {Color color = Colors.white}) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.mintText)),
               const SizedBox(height: 4),
@@ -264,9 +264,7 @@ class _Hero extends StatelessWidget {
           ),
         );
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
+    return HeroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -274,12 +272,12 @@ class _Hero extends StatelessWidget {
           child: Text(tgl == null ? s.tanggal : tglPanjang(tgl), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
         ),
         const SizedBox(height: 12),
-        Text(s.nama, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+        Text(s.nama, style: AppTheme.num(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(rupiah(s.total), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
+          child: Text(rupiah(s.total), style: AppTheme.num(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Colors.white)),
         ),
         if (tagihan > 0) ...[
           const SizedBox(height: 14),
@@ -390,7 +388,7 @@ class _Avatar extends StatelessWidget {
       decoration: BoxDecoration(color: warna.bg, shape: BoxShape.circle),
       child: Text(
         t.isEmpty ? '?' : t.characters.first.toUpperCase(),
-        style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w800, color: warna.fg, height: 1),
+        style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w700, color: warna.fg, height: 1),
       ),
     );
   }

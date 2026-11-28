@@ -59,7 +59,7 @@ class TripListScreen extends StatelessWidget {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Trip baru', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: const Text('Trip baru'),
       ),
     );
   }
@@ -79,7 +79,7 @@ class _TripCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
       child: Row(
         children: [
-          IconTile(icon: Icons.luggage_outlined, bg: AppColors.inBg, fg: AppColors.primary),
+          IconTile(icon: Icons.luggage_outlined, bg: AppColors.transferBg, fg: AppColors.accent),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -99,7 +99,7 @@ class _TripCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       transfer > 0
                           ? Pill('$transfer transfer', bg: AppColors.warnBg, fg: AppColors.warnStrong)
-                          : Pill('Impas', bg: AppColors.inBg, fg: AppColors.primary),
+                          : Pill('Impas', bg: AppColors.inBg, fg: AppColors.masuk),
                     ],
                   ],
                 ),

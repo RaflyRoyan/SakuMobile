@@ -7,6 +7,7 @@ import '../services/app_prefs.dart';
 import '../services/platform_services.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/async_view.dart';
 import '../widgets/common.dart';
@@ -55,23 +56,24 @@ class SettingsScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                     children: [
                       SakuCard(
+                        radius: 28,
                         child: Row(children: [
                           Container(
-                            width: 52,
-                            height: 52,
+                            width: 56,
+                            height: 56,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
-                            child: Text(user?.inisial ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
+                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                            child: Text(user?.inisial ?? '', style: AppTheme.num(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.onPrimary)),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(user?.nama ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                              Text(user?.nama ?? '', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 2),
                               Text('@${user?.username ?? ''} · ${user?.isAdmin == true ? 'Admin' : 'Pengguna'}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
                             ]),
                           ),
-                          OutlineBtn('Ubah', height: 36, radius: 10, onPressed: () => showSakuSheet<void>(context, builder: (_) => const _ProfilSheet())),
+                          OutlineBtn('Ubah', height: 36, onPressed: () => showSakuSheet<void>(context, builder: (_) => const _ProfilSheet())),
                         ]),
                       ),
                       const SizedBox(height: 20),
@@ -107,7 +109,7 @@ class SettingsScreen extends StatelessWidget {
                           _MenuItem(icon: Icons.call_split_rounded, label: 'Split Bill', onTap: () => nav.pushNamed(Routes.split)),
                           _MenuItem(icon: Icons.luggage_outlined, label: 'Trip & Patungan', onTap: () => nav.pushNamed(Routes.trip)),
                           _MenuItem(icon: Icons.qr_code_2_rounded, label: 'Terima QRIS', onTap: () => nav.pushNamed(Routes.terimaQris)),
-                          _MenuItem(icon: Icons.storefront_outlined, label: 'QRIS untuk tagihan', onTap: () => nav.pushNamed(Routes.qrisSettings)),
+                          _MenuItem(icon: Icons.storefront_outlined, label: 'Pembayaran QRIS', value: 'GoPay', onTap: () => nav.pushNamed(Routes.qrisSettings)),
                         ]),
                       ),
                       if (user?.isAdmin == true) ...[
@@ -199,7 +201,7 @@ class _ProfilSheetState extends State<_ProfilSheet> {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Ubah nama', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      Text('Ubah nama', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
       const SizedBox(height: 16),
       LabeledField(
         label: 'Nama',
@@ -258,7 +260,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Ganti password', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      Text('Ganti password', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
       const SizedBox(height: 16),
       LabeledField(
         label: 'Password lama',
@@ -391,7 +393,7 @@ class PeriodListScreen extends StatelessWidget {
                           title: Text(p.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           subtitle: Text('${tglSedang(p.tanggalMulai)} – ${p.tanggalSelesai == null ? 'sekarang' : tglSedang(p.tanggalSelesai!)}',
                               style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                          trailing: p.aktif ? Pill('Aktif', bg: AppColors.inBg, fg: AppColors.primaryDark) : const Pill('Ditutup'),
+                          trailing: p.aktif ? Pill('Aktif', bg: AppColors.inBg, fg: AppColors.masuk) : const Pill('Ditutup'),
                         ),
                     ]),
                   ),
@@ -490,7 +492,7 @@ class _MenuItem extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(children: [
-            IconTile(icon: icon, bg: danger ? AppColors.outBg : AppColors.background, fg: danger ? AppColors.out : AppColors.primary, size: 34, radius: 10),
+            IconTile(icon: icon, bg: danger ? AppColors.outBg : AppColors.background, fg: danger ? AppColors.out : AppColors.primary, size: 34),
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg))),
             if (value != null) Text(value!, style: TextStyle(fontSize: 13, color: AppColors.muted)),
@@ -615,7 +617,7 @@ class _SwitchItem extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
-            IconTile(icon: icon, bg: AppColors.background, fg: AppColors.primary, size: 34, radius: 10),
+            IconTile(icon: icon, bg: AppColors.transferBg, fg: AppColors.accent, size: 34),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
