@@ -112,13 +112,13 @@ flutter_launcher_icons:
   android: true
   ios: true
   remove_alpha_ios: true
-  adaptive_icon_background: "#0B3B2A"
+  adaptive_icon_background: "#2563EB"
   adaptive_icon_foreground: assets/logo/saku_foreground.png
   web:
     generate: true
     image_path: assets/logo/saku_icon.png
-    background_color: "#0B3B2A"
-    theme_color: "#0B3B2A"
+    background_color: "#070B14"
+    theme_color: "#2F6BFF"
   windows:
     generate: true
     image_path: assets/logo/saku_logo.png
@@ -130,10 +130,10 @@ flutter_launcher_icons:
 # Native launch screen (shown before Flutter starts). Regenerate with:
 #   dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#0B3B2A"
+  color: "#070B14"
   image: assets/logo/saku_foreground.png
   android_12:
-    color: "#0B3B2A"
+    color: "#070B14"
     image: assets/logo/saku_foreground.png
-    icon_background_color: "#0B3B2A"
+    icon_background_color: "#2F6BFF"
   web: false
