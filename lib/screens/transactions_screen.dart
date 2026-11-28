@@ -141,7 +141,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Hapus transaksi ini?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text('Hapus transaksi ini?', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           Text(
             '${t.judul} · ${rupiah(t.nominal)} (${tglSedang(t.tanggal)}). Saldo akun dihitung ulang dan transaksi tidak bisa dikembalikan.',
@@ -288,6 +288,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final semuaDipilih = _items.isNotEmpty && _items.every((t) => _dipilih.contains(t.id));
     final ringkasan = _ringkasan;
 
+    final pill = OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide(color: AppColors.border));
     return PopScope(
       // Hidden tabs (IndexedStack) have tickers off: don't swallow back there.
       canPop: !(_memilih && TickerMode.valuesOf(context).enabled),
@@ -307,11 +308,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(child: Text('Riwayat', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+                      Expanded(child: Text('Riwayat', style: AppTheme.num(fontSize: 28, fontWeight: FontWeight.w700))),
                       if (_memilih || _items.isNotEmpty)
                         TextButton(
                           onPressed: _memilih ? _keluarPilih : () => setState(() => _memilih = true),
-                          style: TextButton.styleFrom(foregroundColor: AppColors.primary, textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.accent, textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           child: Text(_memilih ? 'Batal' : 'Pilih'),
                         ),
                       const SizedBox(width: 4),
@@ -330,7 +331,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               backgroundColor: AppColors.surface,
                               side: BorderSide(color: AppColors.borderStrong),
                               padding: const EdgeInsets.symmetric(horizontal: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: const StadiumBorder(),
                               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -345,7 +346,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     decoration: InputDecoration(
                       hintText: 'Cari deskripsi…',
                       prefixIcon: Icon(Icons.search_rounded, color: AppColors.muted, size: 20),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      border: pill,
+                      enabledBorder: pill,
+                      focusedBorder: pill.copyWith(borderSide: BorderSide(color: AppColors.primary, width: 1.5)),
                     ),
                     textInputAction: TextInputAction.search,
                   ),
@@ -466,7 +470,7 @@ class _PilihBar extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('$jumlah dipilih', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            Text('$jumlah dipilih', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             GestureDetector(
               onTap: onPilihSemua,
               behavior: HitTestBehavior.opaque,
@@ -505,11 +509,11 @@ class _RingkasanLabelCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          IconTile(icon: Icons.sell_outlined, bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10),
+          IconTile(icon: Icons.sell_outlined, bg: AppColors.transferBg, fg: AppColors.accent, size: 36),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.num(fontSize: 16, fontWeight: FontWeight.w600)),
               Text(['${r.jumlah} transaksi', ?rentang].join(' · '),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
@@ -571,7 +575,7 @@ class _Angka extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(rupiah(nilai), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: warna)),
+          child: Text(rupiah(nilai), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: warna)),
         ),
       ]),
     );
@@ -628,7 +632,7 @@ class _BeriLabelSheetState extends State<BeriLabelSheet> {
   Widget build(BuildContext context) {
     final teks = _label.text.trim();
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Beri label', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      Text('Beri label', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
       const SizedBox(height: 4),
       Text('${widget.dipilih.length} transaksi dipilih.', style: TextStyle(fontSize: 14, color: AppColors.inkSoft)),
       const SizedBox(height: 14),
@@ -666,7 +670,7 @@ class _BeriLabelSheetState extends State<BeriLabelSheet> {
       const SizedBox(height: 18),
       Row(children: [
         Expanded(
-          child: OutlineBtn('Hapus label', height: 54, radius: 16, fontSize: 15, color: AppColors.out, onPressed: _busy ? () {} : () => _kirim(null)),
+          child: OutlineBtn('Hapus label', height: 54, fontSize: 15, color: AppColors.out, onPressed: _busy ? () {} : () => _kirim(null)),
         ),
         const SizedBox(width: 10),
         Expanded(child: BusyButton(label: 'Simpan', busy: _busy, onPressed: teks.isEmpty ? null : () => _kirim(teks))),
@@ -686,12 +690,12 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? Colors.white : AppColors.ink;
+    final fg = on ? AppColors.onPrimary : AppColors.inkSoft;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: on ? AppColors.deep : AppColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: on ? AppColors.deep : AppColors.borderStrong)),
+        color: on ? AppColors.primary : AppColors.surface,
+        shape: StadiumBorder(side: BorderSide(color: on ? AppColors.primary : AppColors.border)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,

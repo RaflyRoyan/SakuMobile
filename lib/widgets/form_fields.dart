@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'common.dart';
 
@@ -117,7 +118,7 @@ Future<T?> pickOne<T>(BuildContext context, {required String title, required Lis
               Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.borderStrong, borderRadius: BorderRadius.circular(2)))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-                child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                child: Text(title, style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               if (options.isEmpty)
                 Padding(padding: const EdgeInsets.all(20), child: Text('Tidak ada pilihan.', style: TextStyle(color: AppColors.muted))),

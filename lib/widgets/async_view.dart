@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import 'common.dart';
 
 /// Loads data with [load], shows a spinner / error with retry, supports
@@ -115,7 +116,7 @@ class EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       child: Column(
         children: [
-          IconTile(icon: icon, bg: AppColors.inBg, fg: AppColors.primary, size: 48, radius: 14),
+          IconTile(icon: icon, bg: AppColors.transferBg, fg: AppColors.accent, size: 48),
           const SizedBox(height: 12),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           if (message != null) ...[
@@ -150,7 +151,7 @@ Future<void> showPeringatan(BuildContext context, List<String> peringatan) async
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.surfaceRaised,
-      title: const Text('Tersimpan, dengan peringatan', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      title: Text('Tersimpan, dengan peringatan', style: AppTheme.num(fontSize: 17, fontWeight: FontWeight.w700)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

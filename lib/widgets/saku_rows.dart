@@ -4,6 +4,7 @@ import '../api/models.dart';
 import '../app.dart';
 import '../screens/home_shell.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'common.dart';
 import 'label_widgets.dart';
@@ -27,7 +28,7 @@ class AkunBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = _badgePalette[nama.toLowerCase().codeUnits.fold(0, (a, b) => a + b) % _badgePalette.length];
-    return IconTile(text: kodeAkun(nama), bg: bg, fg: fg, size: size, radius: size * 0.29);
+    return IconTile(text: kodeAkun(nama), bg: bg, fg: fg, size: size);
   }
 }
 
@@ -84,7 +85,7 @@ class TransaksiRow extends StatelessWidget {
               ),
               const SizedBox(width: 10),
             ],
-            IconTile.forTx(tx.tipe, ini),
+            IconTile.forTx(tx.tipe, ini, size: 42),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -107,7 +108,7 @@ class TransaksiRow extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(amount, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: txColor(tx.tipe))),
+                Text(amount, style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600, color: txColor(tx.tipe))),
                 if (tx.biayaAdmin > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -122,7 +123,7 @@ class TransaksiRow extends StatelessWidget {
     if (!memilih) return row;
     return Semantics(
       checked: dipilih,
-      child: ColoredBox(color: dipilih ? AppColors.inBg : AppColors.surface, child: row),
+      child: ColoredBox(color: dipilih ? AppColors.transferBg : AppColors.surface, child: row),
     );
   }
 }

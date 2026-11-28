@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../utils/label.dart';
 import '../widgets/async_view.dart';
@@ -272,7 +273,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Hapus transaksi ini?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text('Hapus transaksi ini?', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           Text(
             '${tx.judul} · ${rupiah(tx.nominal)} dari ${tx.akunNama}. Saldo akun dihitung ulang dan transaksi tidak bisa dikembalikan.',
@@ -457,8 +458,8 @@ class _TransaksiFormState extends State<_TransaksiForm> {
               const SizedBox(height: 14),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-                decoration: BoxDecoration(color: _tipeBg(_tipe), borderRadius: BorderRadius.circular(20)),
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                decoration: BoxDecoration(color: _tipeBg(_tipe), borderRadius: BorderRadius.circular(28)),
                 child: Column(children: [
                   Text(
                     switch (_tipe) {
@@ -466,7 +467,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
                       TipeTransaksi.masuk => 'Uang masuk',
                       TipeTransaksi.transfer => 'Dipindahkan',
                     },
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: txColor(_tipe)),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: txColor(_tipe)),
                   ),
                   const SizedBox(height: 2),
                   _AmountInput(controller: _nominal, color: txColor(_tipe), enabled: !_locked, autofocus: tx == null),
@@ -507,11 +508,11 @@ class _TransaksiFormState extends State<_TransaksiForm> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          color: AppColors.background,
           child: _locked
               ? Row(children: [
-                  Expanded(child: OutlineBtn('Kembali', height: 54, radius: 16, fontSize: 16, onPressed: () => Navigator.pop(context))),
+                  Expanded(child: OutlineBtn('Kembali', height: 54, fontSize: 16, onPressed: () => Navigator.pop(context))),
                   const SizedBox(width: 10),
                   Expanded(child: PrimaryButton('Buka Tabungan', height: 54, onPressed: () => bukaTabungan(context))),
                 ])
@@ -526,7 +527,7 @@ class _TransaksiFormState extends State<_TransaksiForm> {
                           style: OutlinedButton.styleFrom(
                             padding: EdgeInsets.zero,
                             side: BorderSide(color: AppColors.out),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: const CircleBorder(),
                           ),
                           child: Icon(Icons.delete_outline_rounded, color: AppColors.out, semanticLabel: 'Hapus transaksi'),
                         ),
@@ -548,7 +549,10 @@ Color _tipeBg(TipeTransaksi t) => switch (t) {
       TipeTransaksi.transfer => AppColors.transferBg,
     };
 
-/// Keluar / Masuk / Transfer, the selected one tinted with its own colour.
+/// Text on a filled [txColor]: the semantic colours are light in dark mode.
+Color get _onTipe => AppColors.isDark ? AppColors.background : Colors.white;
+
+/// Keluar / Masuk / Transfer, the selected one filled with its own colour.
 class _TipePicker extends StatelessWidget {
   const _TipePicker({required this.selected, this.onChanged});
 
@@ -559,7 +563,7 @@ class _TipePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.track, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: AppColors.isDark ? AppColors.surface : AppColors.track, borderRadius: BorderRadius.circular(999)),
       child: Row(children: [
         for (final t in TipeTransaksi.values)
           Expanded(
@@ -573,9 +577,8 @@ class _TipePicker extends StatelessWidget {
                   duration: const Duration(milliseconds: 180),
                   height: 44,
                   decoration: BoxDecoration(
-                    color: t == selected ? AppColors.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                    boxShadow: t == selected ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 1))] : null,
+                    color: t == selected ? txColor(t) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(
@@ -585,7 +588,7 @@ class _TipePicker extends StatelessWidget {
                         TipeTransaksi.transfer => Icons.swap_horiz_rounded,
                       },
                       size: 16,
-                      color: t == selected ? txColor(t) : AppColors.muted,
+                      color: t == selected ? _onTipe : AppColors.muted,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -595,8 +598,8 @@ class _TipePicker extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: t == selected ? FontWeight.w700 : FontWeight.w600,
-                          color: t == selected ? txColor(t) : AppColors.muted,
+                          fontWeight: t == selected ? FontWeight.w600 : FontWeight.w500,
+                          color: t == selected ? _onTipe : AppColors.muted,
                         ),
                       ),
                     ),
@@ -618,38 +621,63 @@ class _AmountInput extends StatelessWidget {
   final bool enabled;
   final bool autofocus;
 
+  static const _max = 46.0;
+
+  /// Shrinks the amount font so long numbers stay on one line.
+  double _fontSize(BuildContext context, double maxWidth) {
+    final text = controller.text.isEmpty ? '0' : controller.text;
+    final tp = TextPainter(
+      text: TextSpan(text: 'Rp  $text', style: AppTheme.num(fontSize: _max, fontWeight: FontWeight.w700)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final w = tp.width + 24; // cursor + breathing room
+    tp.dispose();
+    return w <= maxWidth ? _max : (_max * maxWidth / w).clamp(20.0, _max);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text('Rp', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.muted)),
-        const SizedBox(width: 8),
-        IntrinsicWidth(
-          child: TextField(
-            controller: controller,
-            enabled: enabled,
-            autofocus: autofocus,
-            keyboardType: TextInputType.number,
-            inputFormatters: [ThousandsFormatter()],
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: color),
-            decoration: InputDecoration(
-              hintText: '0',
-              hintStyle: TextStyle(color: color.withValues(alpha: 0.35)),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              filled: false,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 6),
-            ),
-          ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, c) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final size = _fontSize(context, c.maxWidth);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text('Rp', style: AppTheme.num(fontSize: size * 0.48, fontWeight: FontWeight.w700, color: AppColors.muted)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: IntrinsicWidth(
+                  child: TextField(
+                    controller: controller,
+                    enabled: enabled,
+                    autofocus: autofocus,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [ThousandsFormatter()],
+                    textAlign: TextAlign.center,
+                    style: AppTheme.num(fontSize: size, fontWeight: FontWeight.w700, color: color),
+                    decoration: InputDecoration(
+                      hintText: '0',
+                      hintStyle: AppTheme.num(fontSize: size, fontWeight: FontWeight.w700, color: color.withValues(alpha: 0.35)),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
-

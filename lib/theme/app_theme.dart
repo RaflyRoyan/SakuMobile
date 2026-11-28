@@ -109,6 +109,13 @@ abstract final class AppTheme {
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       chipTheme: ChipThemeData(shape: StadiumBorder(side: BorderSide(color: c.borderStrong)), backgroundColor: c.surface, side: BorderSide(color: c.borderStrong)),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
+        elevation: 2,
+        shape: const StadiumBorder(),
+        extendedTextStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary),
       popupMenuTheme: PopupMenuThemeData(color: c.surfaceRaised, surfaceTintColor: Colors.transparent),
       appBarTheme: AppBarTheme(

@@ -22,7 +22,7 @@ class SavingsScreen extends StatelessWidget {
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(simpan ? 'Hapus setor tabungan?' : 'Batalkan tarik tabungan?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(simpan ? 'Hapus setor tabungan?' : 'Batalkan tarik tabungan?', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           Text(
               simpan
@@ -60,33 +60,31 @@ class SavingsScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
-              const Text('Tabungan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              Text('Tabungan', style: AppTheme.num(fontSize: 28, fontWeight: FontWeight.w700)),
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
+              HeroCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text('Total tabungan', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
                     const SizedBox(height: 4),
-                    Text(rupiah(t.total), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
+                    Text(rupiah(t.total), style: AppTheme.num(fontSize: 38, fontWeight: FontWeight.w700, color: Colors.white)),
                     const SizedBox(height: 6),
                     Text('Setor kapan saja dari saldo akun, sisanya masuk otomatis saat tutup buku.', style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.mintText)),
                     const SizedBox(height: 14),
                     Row(children: [
                       Expanded(
                         child: SizedBox(
-                          height: 46,
+                          height: 48,
                           child: FilledButton(
                             onPressed: periode == null ? null : () => showSakuSheet<void>(context, builder: (_) => SetorSheet(periode: periode)),
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.mint,
+                              backgroundColor: Colors.white,
                               foregroundColor: AppColors.deep,
                               disabledBackgroundColor: Colors.white.withValues(alpha: 0.12),
                               disabledForegroundColor: AppColors.mintText,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                             ),
                             child: const Text('Setor sekarang'),
                           ),
@@ -95,7 +93,7 @@ class SavingsScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: SizedBox(
-                      height: 46,
+                      height: 48,
                       child: OutlinedButton(
                         onPressed: t.perAkun.any((a) => a.saldo > 0)
                             ? () => showSakuSheet<void>(context, builder: (_) => _TarikSheet(perAkun: t.perAkun.where((a) => a.saldo > 0).toList()))
@@ -104,8 +102,8 @@ class SavingsScreen extends StatelessWidget {
                           foregroundColor: Colors.white,
                           disabledForegroundColor: AppColors.mintText,
                           side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                         ),
                         child: const Text('Tarik tabungan'),
                       ),
@@ -127,7 +125,7 @@ class SavingsScreen extends StatelessWidget {
                       _Line(
                         title: a.nama,
                         subtitle: 'Setor ${thousands(a.setor)} · Tarik ${thousands(a.tarik)}',
-                        trailing: Text(rupiah(a.saldo), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.saldo < 0 ? AppColors.out : AppColors.ink)),
+                        trailing: Text(rupiah(a.saldo), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600, color: a.saldo < 0 ? AppColors.out : AppColors.ink)),
                       ),
                   ]),
                 ),
@@ -140,8 +138,8 @@ class SavingsScreen extends StatelessWidget {
                     for (final r in riwayat)
                       _Line(
                         leading: r.masuk
-                            ? IconTile(text: 'IN', bg: AppColors.inBg, fg: AppColors.primary, size: 36, radius: 10)
-                            : IconTile(text: 'OUT', bg: AppColors.outBg, fg: AppColors.out, size: 36, radius: 10),
+                            ? IconTile(icon: Icons.add_rounded, bg: AppColors.inBg, fg: AppColors.masuk, size: 40)
+                            : IconTile(icon: Icons.remove_rounded, bg: AppColors.outBg, fg: AppColors.out, size: 40),
                         title: _judul(r),
                         subtitle: r.jenisTabungan == JenisTabungan.simpan
                             ? '${r.akunNama} · ${tglPendek(r.tanggal)}'
@@ -151,7 +149,7 @@ class SavingsScreen extends StatelessWidget {
                           children: [
                             Text(
                               r.masuk ? signed(r.nominal) : signed(-r.nominal),
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: r.masuk && r.nominal >= 0 ? AppColors.primary : AppColors.out),
+                              style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600, color: r.masuk && r.nominal >= 0 ? AppColors.masuk : AppColors.out),
                             ),
                             if (r.bisaHapus)
                               IconButton(
@@ -234,7 +232,7 @@ class _TarikSheetState extends State<_TarikSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          const Expanded(child: Text('Tarik tabungan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('Tarik tabungan', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700))),
           IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: Icon(Icons.close_rounded, color: AppColors.ink)),
         ]),
         const SizedBox(height: 8),
@@ -436,14 +434,14 @@ class _SetorSheetState extends State<SetorSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          const Expanded(child: Text('Setor ke tabungan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('Setor ke tabungan', style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700))),
           IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: Icon(Icons.close_rounded, color: AppColors.ink)),
         ]),
         const SizedBox(height: 4),
         InfoNote(
           icon: Icons.savings_outlined,
-          bg: AppColors.inBg,
-          fg: AppColors.primaryDark,
+          bg: AppColors.transferBg,
+          fg: AppColors.infoText,
           child: const Text('Saldo akun langsung berkurang dan masuk tabungan. Tidak dihitung sebagai pengeluaran.'),
         ),
         const SizedBox(height: 16),

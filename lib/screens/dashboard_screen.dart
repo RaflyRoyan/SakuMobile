@@ -36,7 +36,9 @@ class DashboardScreen extends StatelessWidget {
         final anggaran = (d.anggaran?.kelompok ?? []).where((k) => k.anggaran != null).take(3).toList();
         return DefaultTextStyle.merge(
           style: const TextStyle(fontFeatures: AppTheme.tabular),
-          child: ListView(
+          child: Stack(children: [
+            const Positioned(top: -140, left: -120, child: GlowBlob(size: 440)),
+            ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
@@ -54,9 +56,9 @@ class DashboardScreen extends StatelessWidget {
                 _BalanceHero(r: r, onCloseBook: () => nav.pushNamed(Routes.closePeriod)),
                 const SizedBox(height: 16),
                 _Shortcuts(actions: [
+                  (Icons.qr_code_2_rounded, 'Terima QRIS', () => nav.pushNamed(Routes.terimaQris)),
                   (Icons.call_split_rounded, 'Split Bill', () => nav.pushNamed(Routes.split)),
                   (Icons.luggage_outlined, 'Trip', () => nav.pushNamed(Routes.trip)),
-                  (Icons.qr_code_2_rounded, 'Terima QRIS', () => nav.pushNamed(Routes.terimaQris)),
                   (Icons.donut_large_rounded, 'Statistik', () => nav.pushNamed(Routes.statistics)),
                   (Icons.event_repeat_rounded, 'Langganan', () => nav.pushNamed(Routes.subscriptions)),
                 ]),
@@ -92,8 +94,14 @@ class DashboardScreen extends StatelessWidget {
                 SectionHeader('Akun', action: 'Atur', onAction: () => nav.pushNamed(Routes.settings)),
                 _AccountGrid(akun: r.perAkun),
               ],
-              const SizedBox(height: 10),
-              _TabunganCard(total: d.totalTabungan, onTap: () => onSelectTab(HomeTab.tabungan)),
+              const SizedBox(height: 12),
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(child: _TabunganCard(total: d.totalTabungan, onTap: () => onSelectTab(HomeTab.tabungan))),
+                  const SizedBox(width: 12),
+                  Expanded(child: _AnggaranTile(a: d.anggaran, onTap: () => onSelectTab(HomeTab.anggaran))),
+                ]),
+              ),
               if (anggaran.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 SectionHeader('Anggaran', action: 'Detail', onAction: () => onSelectTab(HomeTab.anggaran)),
@@ -122,6 +130,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
             ],
           ),
+          ]),
         );
       },
     );
@@ -146,42 +155,28 @@ class _Header extends StatelessWidget {
             children: [
               Text(salam(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 2),
-              Text(user?.nama ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              Text(user?.nama ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.num(fontSize: 24, fontWeight: FontWeight.w700)),
             ],
           ),
         ),
-        Tooltip(
-          message: adaPengingat ? 'Pengingat langganan, ada yang baru' : 'Langganan',
-          child: Material(
-            color: AppColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
-            child: InkWell(
-              onTap: onBell,
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(Icons.notifications_none_rounded, size: 22, color: AppColors.ink),
-                    if (adaPengingat)
-                      Positioned(
-                        top: 9,
-                        right: 10,
-                        child: Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.out, borderRadius: BorderRadius.circular(4))),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+        Stack(clipBehavior: Clip.none, children: [
+          RoundIconButton(
+            icon: Icons.notifications_none_rounded,
+            tooltip: adaPengingat ? 'Pengingat langganan, ada yang baru' : 'Langganan',
+            onPressed: onBell,
           ),
-        ),
+          if (adaPengingat)
+            Positioned(
+              top: 10,
+              right: 11,
+              child: IgnorePointer(child: Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.out, shape: BoxShape.circle))),
+            ),
+        ]),
         const SizedBox(width: 8),
         Tooltip(
           message: 'Pengaturan',
           child: Material(
-            color: AppColors.deep,
+            color: AppColors.primary,
             shape: const CircleBorder(),
             child: InkWell(
               onTap: onAvatar,
@@ -189,7 +184,7 @@ class _Header extends StatelessWidget {
               child: SizedBox(
                 width: 44,
                 height: 44,
-                child: Center(child: Text(user?.inisial ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14))),
+                child: Center(child: Text(user?.inisial ?? '', style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.onPrimary))),
               ),
             ),
           ),
@@ -212,8 +207,8 @@ class _BalanceHero extends StatelessWidget {
     final persen = dana > 0 ? (r.totalPengeluaran * 100 / dana).round() : 0;
     Widget stat(String label, String value, Color color) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -227,16 +222,14 @@ class _BalanceHero extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                  child: Text(value, style: AppTheme.num(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
                 ),
               ],
             ),
           ),
         );
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
+    return HeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -244,8 +237,8 @@ class _BalanceHero extends StatelessWidget {
             children: [
               Flexible(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(999)),
                   child: Text(
                     '${r.periode.nama} · sejak ${tglPendek(r.periode.tanggalMulai)}',
                     overflow: TextOverflow.ellipsis,
@@ -254,16 +247,16 @@ class _BalanceHero extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              TextLink('Tutup buku', onTap: onCloseBook, fontSize: 12, color: AppColors.mint),
+              TextLink('Tutup buku', onTap: onCloseBook, fontSize: 12, color: Colors.white),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Text('Total saldo semua akun', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(rupiah(r.totalSaldoAkhir), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
+            child: Text(rupiah(r.totalSaldoAkhir), style: AppTheme.num(fontSize: 36, fontWeight: FontWeight.w700, color: Colors.white)),
           ),
           if (dana > 0) ...[
             const SizedBox(height: 14),
@@ -272,8 +265,8 @@ class _BalanceHero extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: (r.totalPengeluaran / dana).clamp(0, 1),
                 minHeight: 6,
-                color: persen >= 90 ? AppColors.peachBright : AppColors.mintBright,
-                backgroundColor: Colors.white.withValues(alpha: 0.15),
+                color: persen >= 90 ? AppColors.peachBright : Colors.white,
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
               ),
             ),
             const SizedBox(height: 6),
@@ -316,6 +309,7 @@ class _AccountGrid extends StatelessWidget {
             SizedBox(
               width: w,
               child: SakuCard(
+                radius: 22,
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -333,7 +327,7 @@ class _AccountGrid extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         rupiah(a.saldoAkhir),
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: a.saldoAkhir < 0 ? AppColors.out : AppColors.ink),
+                        style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w600, color: a.saldoAkhir < 0 ? AppColors.out : AppColors.ink),
                       ),
                     ),
                     if (a.ditabung > 0) ...[
@@ -386,7 +380,7 @@ class _ReminderRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(rupiah(p.berulang.nominal), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(rupiah(p.berulang.nominal), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
               TextLink('Bayar', onTap: onPay, fontSize: 12),
             ],
           ),
@@ -441,7 +435,7 @@ class _TopSpending extends StatelessWidget {
       return SakuCard(
         onTap: onTap,
         child: Row(children: [
-          IconTile(icon: Icons.insights_rounded, bg: AppColors.background, fg: AppColors.primary),
+          IconTile(icon: Icons.insights_rounded, bg: AppColors.transferBg, fg: AppColors.accent),
           const SizedBox(width: 12),
           Expanded(child: Text('Belum ada pengeluaran di periode ini.', style: TextStyle(color: AppColors.muted))),
         ]),
@@ -459,7 +453,7 @@ class _TopSpending extends StatelessWidget {
             const SizedBox(width: 8),
             Text('${(k.total * 100 / total).round()}%', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(width: 10),
-            Text(rupiah(k.total), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            Text(rupiah(k.total), style: AppTheme.num(fontSize: 15, fontWeight: FontWeight.w600)),
           ]),
           const SizedBox(height: 6),
           ProgressBar(value: k.total / total, color: AppColors.chart[i]),
@@ -469,7 +463,8 @@ class _TopSpending extends StatelessWidget {
   }
 }
 
-/// Quick actions: icon tiles in one row, label under each.
+/// Quick actions: round buttons in one row, label under each. The first one
+/// is the highlighted (blue) action.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.actions});
 
@@ -477,35 +472,41 @@ class _Shortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SakuCard(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-      child: Row(children: [
-        for (final (icon, label, onTap) in actions)
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: label,
-              excludeSemantics: true,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(children: [
-                    IconTile(icon: icon, bg: AppColors.inBg, fg: AppColors.primary, size: 46, radius: 14),
-                    const SizedBox(height: 8),
-                    Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
-                  ]),
-                ),
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final (i, (icon, label, onTap)) in actions.indexed)
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: label,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: i == 0 ? AppColors.primary : AppColors.surface,
+                      shape: BoxShape.circle,
+                      border: i == 0 ? null : Border.all(color: AppColors.border),
+                    ),
+                    child: Icon(icon, size: 24, color: i == 0 ? AppColors.onPrimary : AppColors.ink),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.inkSoft)),
+                ]),
               ),
             ),
           ),
-      ]),
-    );
+        ),
+    ]);
   }
 }
 
@@ -521,7 +522,7 @@ class _SplitBelumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.warnBg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.warn.withValues(alpha: 0.3))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: AppColors.warn.withValues(alpha: 0.3))),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -561,7 +562,7 @@ class _TagihanQrisCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Row(children: [
-        IconTile(icon: Icons.qr_code_2_rounded, bg: AppColors.inBg, fg: AppColors.primary),
+        IconTile(icon: Icons.qr_code_2_rounded, bg: AppColors.transferBg, fg: AppColors.accent),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -584,24 +585,57 @@ class _TabunganCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SakuCard(
-      onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-      child: Row(children: [
-        IconTile(icon: Icons.savings_outlined, bg: AppColors.inBg, fg: AppColors.primary),
-        const SizedBox(width: 12),
-        Expanded(
+    return Material(
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Total tabungan', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            const SizedBox(height: 1),
+            Icon(Icons.savings_outlined, color: AppColors.onPrimary, size: 22),
+            const SizedBox(height: 18),
+            Text('Total tabungan', style: TextStyle(fontSize: 12, color: AppColors.onPrimary.withValues(alpha: 0.85))),
+            const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(rupiah(total), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.accent)),
+              child: Text(rupiah(total), style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.onPrimary)),
             ),
           ]),
         ),
-        Icon(Icons.chevron_right_rounded, color: AppColors.dashed),
+      ),
+    );
+  }
+}
+
+/// Share of this period's total budget already used (ring + percentage).
+class _AnggaranTile extends StatelessWidget {
+  const _AnggaranTile({required this.a, required this.onTap});
+
+  final AnggaranPeriode? a;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = a?.total;
+    final limit = t?.anggaran ?? 0;
+    final ada = (a?.ada ?? false) && limit > 0;
+    final persen = ada ? (t!.persen ?? (t.terpakai * 100 / limit).round()) : 0;
+    final color = !ada || t!.status == null ? AppColors.primary : budgetColor(t.status!);
+    return SakuCard(
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(value: ada ? (persen / 100).clamp(0.0, 1.0) : 0, strokeWidth: 4, color: color, backgroundColor: AppColors.track),
+        ),
+        const SizedBox(height: 16),
+        Text('Anggaran', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        const SizedBox(height: 2),
+        Text(ada ? '$persen% terpakai' : 'Belum diatur', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
       ]),
     );
   }

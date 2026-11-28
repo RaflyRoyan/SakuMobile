@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/platform_services.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import 'common.dart';
 
 /// Covers the app with a lock screen when "Kunci aplikasi" is on: at cold
 /// start (resumed session) and after the app was in the background for
@@ -136,8 +138,10 @@ class _LockScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.deep,
-      child: SafeArea(
+      color: AppColors.background,
+      child: Stack(children: [
+        const Positioned(top: -120, left: -100, child: GlowBlob(size: 460)),
+        SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
           child: Column(
@@ -145,16 +149,16 @@ class _LockScreen extends StatelessWidget {
               const Spacer(),
               Image.asset('assets/logo/saku_logo.png', width: 72, height: 72, semanticLabel: 'Logo Saku'),
               const SizedBox(height: 20),
-              const Text('Saku terkunci', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+              Text('Saku terkunci', style: AppTheme.num(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.ink)),
               const SizedBox(height: 8),
               Text(
                 'Buka dengan sidik jari, wajah, atau PIN HP.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.mintText),
+                style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
               ),
               if (error != null) ...[
                 const SizedBox(height: 16),
-                Text(error!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.peachBright)),
+                Text(error!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.out)),
               ],
               const Spacer(),
               SizedBox(
@@ -163,28 +167,29 @@ class _LockScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: busy ? null : onUnlock,
                   icon: busy
-                      ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.deep))
+                      ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
                       : const Icon(Icons.fingerprint_rounded),
                   label: const Text('Buka kunci'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.mint,
-                    foregroundColor: AppColors.deep,
-                    disabledBackgroundColor: AppColors.mint.withValues(alpha: 0.6),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
+                    disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: busy ? null : onLogout,
-                style: TextButton.styleFrom(foregroundColor: AppColors.mintText),
+                style: TextButton.styleFrom(foregroundColor: AppColors.muted),
                 child: const Text('Keluar dan login dengan password'),
               ),
             ],
           ),
         ),
       ),
+      ]),
     );
   }
 }

@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../app.dart';
 import '../state/app_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/common.dart';
 
@@ -151,13 +152,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                         const SizedBox(height: 24),
                         SizedBox(
-                          height: 54,
+                          height: 56,
                           child: FilledButton(
                             onPressed: _busy || _perluSetup == null ? null : _submit,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                             ),
                             child: _busy
                                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
@@ -207,20 +208,35 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(28, 48 + MediaQuery.paddingOf(context).top, 28, 44),
-      decoration: BoxDecoration(color: AppColors.deep, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Image.asset('assets/logo/saku_logo.png', width: 64, height: 64, semanticLabel: 'Logo Saku'),
-          const SizedBox(height: 20),
-          Text(setup ? 'Setup Admin' : 'Saku', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.7, color: Colors.white)),
-          const SizedBox(height: 8),
-          Text('Catat uang masuk dan keluar,\ndari gajian ke gajian.', style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.mintText)),
-        ],
+    final big = AppTheme.num(fontSize: 38, fontWeight: FontWeight.w700, height: 1.08);
+    return Stack(clipBehavior: Clip.none, children: [
+      const Positioned(left: -140, top: -160, child: GlowBlob(size: 460)),
+      Padding(
+        padding: EdgeInsets.fromLTRB(28, 40 + MediaQuery.paddingOf(context).top, 28, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.asset('assets/logo/saku_logo.png', width: 60, height: 60, semanticLabel: 'Logo Saku'),
+            const SizedBox(height: 24),
+            if (setup)
+              Text('Setup Admin', style: big)
+            else
+              Text.rich(
+                TextSpan(children: [
+                  const TextSpan(text: 'Dari gajian\nke gajian,\n'),
+                  TextSpan(text: 'tetap tenang.', style: TextStyle(color: AppColors.accent)),
+                ]),
+                style: big,
+              ),
+            const SizedBox(height: 12),
+            Text(
+              setup ? 'Buat akun admin pertama untuk Saku.' : 'Catat, atur anggaran, dan tabung sisa uangmu setiap tutup buku.',
+              style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.muted),
+            ),
+          ],
+        ),
       ),
-    );
+    ]);
   }
 }
 

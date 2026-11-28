@@ -57,9 +57,9 @@ class BudgetScreen extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               Row(children: [
-                const Expanded(child: Text('Anggaran', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+                Expanded(child: Text('Anggaran', style: AppTheme.num(fontSize: 28, fontWeight: FontWeight.w700))),
                 if (p != null)
-                  OutlineBtn('Ubah batas', color: AppColors.primary, borderColor: AppColors.primary, onPressed: () => _edit(context, p, a)),
+                  OutlineBtn('Ubah batas', color: AppColors.accent, borderColor: AppColors.primary, onPressed: () => _edit(context, p, a)),
               ]),
               const SizedBox(height: 16),
               if (p == null)
@@ -121,7 +121,7 @@ class _Hero extends StatelessWidget {
     Widget stat(String label, String value, {Color color = Colors.white}) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _oneLine(label, TextStyle(fontSize: 11, color: AppColors.mintText)),
               const SizedBox(height: 4),
@@ -130,9 +130,7 @@ class _Hero extends StatelessWidget {
           ),
         );
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(22)),
+    return HeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -144,7 +142,7 @@ class _Hero extends StatelessWidget {
           const SizedBox(height: 16),
           Text('Terpakai', style: TextStyle(fontSize: 13, color: AppColors.mintText)),
           const SizedBox(height: 4),
-          _oneLine(rupiah(t?.terpakai ?? 0), const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Colors.white)),
+          _oneLine(rupiah(t?.terpakai ?? 0), AppTheme.num(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Colors.white)),
           if (batas != null && batas > 0) ...[
             const SizedBox(height: 12),
             ClipRRect(
@@ -220,7 +218,7 @@ class _GroupCard extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text.rich(
                       TextSpan(children: [
-                        TextSpan(text: rupiah(k.terpakai), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                        TextSpan(text: rupiah(k.terpakai), style: AppTheme.num(fontSize: 18, fontWeight: FontWeight.w700)),
                         if (limit != null) TextSpan(text: '  / ${rupiah(limit)}', style: TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w500)),
                       ]),
                       maxLines: 1,
@@ -438,7 +436,7 @@ class _EditBudgetScreenState extends State<EditBudgetScreen> {
                 onPressed: () => setState(() => open ? _open.remove(k.id) : _open.add(k.id)),
                 icon: Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
                 label: Text(open ? 'Sembunyikan sub kategori' : 'Sub kategori (${subs.length})'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero, textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                style: TextButton.styleFrom(foregroundColor: AppColors.accent, padding: EdgeInsets.zero, textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               ),
             ),
           if (open)

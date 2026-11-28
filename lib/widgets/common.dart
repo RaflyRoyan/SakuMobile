@@ -34,6 +34,42 @@ class SakuCard extends StatelessWidget {
   }
 }
 
+/// Blue hero card (gradient + two decorative rings). Text on it: white,
+/// [AppColors.mintText] (soft), [AppColors.mintBright] / [AppColors.peachBright].
+class HeroCard extends StatelessWidget {
+  const HeroCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.radius = 28});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget ring(double size, double alpha) => Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: alpha), width: 1.5)),
+        );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.primary, AppColors.deep],
+          ),
+        ),
+        child: Stack(children: [
+          Positioned(right: -60, top: -60, child: IgnorePointer(child: ring(200, 0.18))),
+          Positioned(right: -20, top: -20, child: IgnorePointer(child: ring(120, 0.24))),
+          Padding(padding: padding, child: child),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Soft blurred blue blob placed behind hero areas (inside a [Stack]).
 class GlowBlob extends StatelessWidget {
   const GlowBlob({super.key, this.size = 320, this.opacity = 1});
@@ -217,10 +253,10 @@ class IconTile extends StatelessWidget {
   final double size;
   final double? radius;
 
-  factory IconTile.forTx(TipeTransaksi type, String initials) => switch (type) {
-        TipeTransaksi.keluar => IconTile(text: initials, bg: AppColors.outBg, fg: AppColors.out),
-        TipeTransaksi.masuk => IconTile(text: initials, bg: AppColors.inBg, fg: AppColors.masuk),
-        TipeTransaksi.transfer => IconTile(text: initials, bg: AppColors.transferBg, fg: AppColors.transfer),
+  factory IconTile.forTx(TipeTransaksi type, String initials, {double size = 40}) => switch (type) {
+        TipeTransaksi.keluar => IconTile(text: initials, bg: AppColors.outBg, fg: AppColors.out, size: size),
+        TipeTransaksi.masuk => IconTile(text: initials, bg: AppColors.inBg, fg: AppColors.masuk, size: size),
+        TipeTransaksi.transfer => IconTile(text: initials, bg: AppColors.transferBg, fg: AppColors.transfer, size: size),
       };
 
   @override
